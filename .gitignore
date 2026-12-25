@@ -5,3 +5,4 @@ dist
 lab
 __pycache__/
 *.pyc
+film/.parts

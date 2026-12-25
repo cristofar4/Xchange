@@ -11,10 +11,11 @@ export function nav({ calm, go }) {
   const root = document.querySelector('.nav'), cv = root.querySelector('canvas'), x = cv.getContext('2d'), links = [...root.querySelectorAll('.chart a')], tag = root.querySelector('.last'), px = tag.querySelector('b'), chart = root.querySelector('.chart'), hint = root.querySelector('.cross'), here = root.querySelector('.here');
   const secs = [...document.querySelectorAll('[data-candle]')], N = secs.length;
   const candle = secs.map((el, i) => ({ el, i, name: el.dataset.candle, o: null, h: null, l: null, c: null, vol: 0, pop: 0 }));
-  let W, H, cw, k, live = 0, p = 100, lo = 88, hi = 112, wob = 0, speed = 0, lastY = scrollY, lean = 0, flame = 1, out = 0, small = false, visible = !document.hidden, hover = -1, fx = null, idle = 0;
+  let W, H, cw, k, bl = 0, tp = 0, live = 0, p = 100, lo = 88, hi = 112, wob = 0, speed = 0, lastY = scrollY, lean = 0, flame = 1, out = 0, small = false, visible = !document.hidden, hover = -1, fx = null, idle = 0;
   const smoke = [], sparks = [];
 
-  const size = () => { const r = cv.getBoundingClientRect(); W = r.width; H = r.height; k = Math.min(devicePixelRatio || 1, 2); cv.width = W * k; cv.height = H * k; cw = W / N; small = matchMedia('(max-width: 860px)').matches; };
+  // on a phone the canvas is 20px wider on each side and 12px taller than the chart, so the glow of the flame is never cut
+  const size = () => { const r = cv.getBoundingClientRect(); small = matchMedia('(max-width: 860px)').matches; bl = small ? 20 : 0; tp = small ? 12 : 0; W = r.width - bl * 2; H = r.height - tp; k = Math.min(devicePixelRatio || 1, 2); cv.width = r.width * k; cv.height = r.height * k; cw = W / N; };
   const X = i => cw * (i + .5);
   const top = () => small ? 34 : 30, bot = () => small ? H - 13 : H - 34;
   const Y = v => lerp(bot(), top(), clamp((v - lo) / (hi - lo), -.2, 1.2));
@@ -55,7 +56,7 @@ export function nav({ calm, go }) {
 
   const INK = { light: '#ffffff', dark: '#0b0b10' };
   function draw(t, dt, q) {
-    x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, W, H); const yq = Y(q), ink = j => INK[links[j].ink || 'light'];
+    x.setTransform(k, 0, 0, k, bl * k, tp * k); x.clearRect(-bl, -tp, W + bl * 2, H + tp); const yq = Y(q), ink = j => INK[links[j].ink || 'light'];
     // price line: solid behind you, dotted ahead
     for (let j = 0; j < N; j++) { x.strokeStyle = x.fillStyle = ink(j); x.globalAlpha = .55; x.lineWidth = 1; x.setLineDash([1.5, 4.5]); x.beginPath(); x.moveTo(cw * j, yq); x.lineTo(cw * (j + 1), yq); x.stroke(); } x.setLineDash([]); x.globalAlpha = 1;
     const bw = small ? 11 : 13, vmax = Math.max(14, ...candle.map(c => c.vol));
@@ -92,14 +93,14 @@ export function nav({ calm, go }) {
 
   // ------- on a phone: press the chart, slide your thumb, let go where you want to be
   const drag = { on: false, moved: false, x0: 0, j: -1 };
-  const aim = e => { const j = clamp(Math.floor((e.clientX - chartLeft) / cw), 0, N - 1); if (j !== drag.j) { drag.j = hover = j; hint.textContent = here.textContent = candle[j].name; navigator.vibrate?.(6); sound.tick(); } hint.style.setProperty('--x', clamp(X(j) + cv.offsetLeft, 60, chart.offsetWidth - 60) + 'px'); };
+  const aim = e => { const j = clamp(Math.floor((e.clientX - chartLeft) / cw), 0, N - 1); if (j !== drag.j) { drag.j = hover = j; hint.textContent = here.textContent = candle[j].name; navigator.vibrate?.(6); sound.tick(); } hint.style.setProperty('--x', clamp(X(j) + cv.offsetLeft + bl, 60, chart.offsetWidth - 60) + 'px'); };
   chart.addEventListener('pointerdown', e => { if (!small) return; drag.on = true; drag.moved = false; drag.x0 = e.clientX; drag.j = -1; aim(e); root.classList.add('aim'); });
   addEventListener('pointermove', e => { if (!drag.on) return; if (Math.abs(e.clientX - drag.x0) > 10) drag.moved = true; aim(e); });
   const end = () => { if (!drag.on) return; drag.on = false; root.classList.remove('aim'); hover = -1; here.textContent = candle[live].name; if (drag.moved) { const j = drag.j; leap(j); go(secs[j], candle[j].name, j > live ? 1 : -1); setTimeout(() => { drag.moved = false; }, 60); } };
   addEventListener('pointerup', end); addEventListener('pointercancel', () => { drag.on = false; root.classList.remove('aim'); hover = -1; });
   chart.addEventListener('contextmenu', e => { if (small) e.preventDefault(); });
 
-  let tiltPx = 0, chartLeft = 0, tagH = 40; const measure = () => { size(); chartLeft = cv.getBoundingClientRect().left; tagH = tag.offsetHeight; const d = document.createElement('div'); d.style.cssText = 'position:absolute;visibility:hidden;height:var(--tilt)'; document.body.append(d); tiltPx = d.offsetHeight; d.remove(); };
+  let tiltPx = 0, chartLeft = 0, tagH = 40; const measure = () => { size(); chartLeft = cv.getBoundingClientRect().left + bl; tagH = tag.offsetHeight; const d = document.createElement('div'); d.style.cssText = 'position:absolute;visibility:hidden;height:var(--tilt)'; document.body.append(d); tiltPx = d.offsetHeight; d.remove(); };
   measure(); addEventListener('resize', measure); document.addEventListener('visibilitychange', () => { visible = !document.hidden; });
   return { frame, candle, measure, get price() { return p; }, get live() { return live; }, leap, root };
 }

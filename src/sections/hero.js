@@ -9,7 +9,7 @@ import { halo, track, dust, blade } from '../gl/light.js';
 import { feed, amount } from '../lib/feed.js';
 import { sound } from '../lib/sound.js';
 
-const PAIRS = [['btc', 'eth', .05], ['sol', 'btc', 12], ['eth', 'usdc', 1.5], ['doge', 'xrp', 4000], ['bnb', 'sol', 2], ['usdt', 'btc', 500], ['ada', 'link', 900]];
+const PAIRS = [['btc', 'eth', .05], ['sol', 'eth', 12], ['eth', 'usdc', 1.5], ['doge', 'xrp', 4000], ['bnb', 'sol', 2], ['usdt', 'btc', 500], ['ada', 'link', 900]];
 const N = 7, TAU = Math.PI * 2, SLOT = TAU / N;
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 export async function hero({ calm }) {
