@@ -18,7 +18,7 @@ export class Post {
       void main(){ vec2 q = v - .5; float e = dot(q*vec2(asp,1.), q*vec2(asp,1.)); vec2 d = q*e*ca*.022; vec3 c;
         float f = foc.z > .01 ? clamp((length((v - foc.xy)*vec2(asp,1.)) - foc.w)/.55, 0., 1.)*foc.z : 0.;
         if (f*1. > .35) c = disc(v, f); else c = vec3(texture2D(t, v + d).r, texture2D(t, v).g, texture2D(t, v - d).b);
-        vec3 b = texture2D(b0,v).rgb*.30 + texture2D(b1,v).rgb*.26 + texture2D(b2,v).rgb*.22 + texture2D(b3,v).rgb*.20 + texture2D(b4,v).rgb*.17 + texture2D(b5,v).rgb*.14 + texture2D(b6,v).rgb*.10; c += b*glow; c *= expo*tint; c *= 1. - vig*smoothstep(.10,.62,e); c = mix(c, vec3(1.), white); c *= fade;
+        vec3 b = texture2D(b0,v).rgb*.30 + texture2D(b1,v).rgb*.26 + texture2D(b2,v).rgb*.22 + texture2D(b3,v).rgb*.20 + texture2D(b4,v).rgb*.17 + texture2D(b5,v).rgb*.14 + texture2D(b6,v).rgb*.10; c += b*glow; c *= expo*tint; c *= 1. - vig*smoothstep(.10,.62,e); c = c*(1. + 5.*white) + vec3(1.,.97,.93)*white*white*.9; c *= fade;
         if (edge > 0.) { vec2 m = smoothstep(vec2(0.), vec2(.12,.10), v)*smoothstep(vec2(0.), vec2(.12,.08), 1. - v); c = mix(vec3(.000175,.00026,.0012), c, mix(1., m.x*m.y, edge)); }   // dissolve into the page's own black
         c = c/(1. + max(c - .82, 0.)*.55); c = pow(max(c,0.), vec3(.4545)); float g = h(gl_FragCoord.xy + fr*17.13) + h(gl_FragCoord.xy*1.37 + fr*5.7) - 1.; c += g*grain*(.35 + .65*(1. - abs(dot(c,vec3(.33)) - .4))); gl_FragColor = vec4(c, 1.); }`, this.u);
   }

@@ -60,6 +60,7 @@ section, footer { position: relative; }
 .chart ul { position: absolute; inset: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; list-style: none; padding: 0; }
 .chart a { display: flex; align-items: flex-end; justify-content: center; height: 100%; padding-bottom: 11px; text-decoration: none; font: 550 13.5px/1 var(--t); outline-offset: -6px; }
 .chart a span { opacity: .82; transition: opacity .3s, transform .4s var(--ease); } .chart a:hover span, .chart a[aria-current] span { opacity: 1; } .chart a[aria-current] { font-weight: 700; }
+.chart a i { font-style: normal; } .chart a span { white-space: nowrap; } @media (max-width: 1160px) { .chart a i { display: none; } .chart a { font-size: 12.5px; } }
 .cross, .here { display: none; }
 .last { position: absolute; left: 100%; top: 0; height: 26px; padding: 0 10px 0 16px; display: flex; align-items: center; pointer-events: auto; cursor: help; clip-path: none; color: var(--ink); will-change: transform; }
 .last b { font: 750 12.5px/26px var(--d); font-stretch: 92%; min-width: 4.4em; text-align: right; font-variant-numeric: tabular-nums; } .last::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #fff; clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%); transition: background .3s; }
@@ -97,7 +98,7 @@ section, footer { position: relative; }
 .hero-ui::before { content: ''; position: absolute; inset: auto 0 0; height: 34%; background: linear-gradient(transparent, rgba(5,6,12,.88) 82%); }
 .hero-ui::after { content: ''; position: absolute; inset: 0 0 auto; height: 150px; background: linear-gradient(rgba(5,6,12,.72), rgba(5,6,12,.4) 48%, transparent); }
 .hero-copy { position: absolute; left: var(--pad); bottom: 6svh; width: min(33vw, 440px); } .hero-copy p { font-size: clamp(17px, 1.42vw, 21px); line-height: 1.4; font-weight: 450; margin-bottom: 22px; text-wrap: pretty; color: rgba(255,255,255,.9); }
-.hero-act { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.hero-act { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; } .hero:not(.port) .hero-act .btn { flex: none; }
 .rate { position: absolute; right: var(--pad); bottom: 7.2svh; text-align: right; font: 500 15px/1.4 var(--t); color: rgba(255,255,255,.7); } .rate b { display: block; font: 700 clamp(18px, 1.7vw, 25px)/1.1 var(--d); color: #fff; } .rate span::before { content: 'Drag to spin the coins'; } .rate.live b::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 10px; border-radius: 50%; background: #7ea0ff; box-shadow: 0 0 14px #4f7dff; vertical-align: 3px; animation: beat 1.4s infinite; }
 @keyframes beat { 50% { opacity: .25; } }
 .near { display: none; }
@@ -105,6 +106,12 @@ section, footer { position: relative; }
 .port .near { display: block; width: max-content; margin: 0 0 .11em auto; font-family: var(--d); line-height: .8; letter-spacing: -.02em; color: transparent; background-clip: text; -webkit-background-clip: text; padding: .06em .02em .14em; background-image: linear-gradient(97deg, #fff 6%, #a9bcff 50%, #3f6bff 98%); filter: drop-shadow(0 4px 22px rgba(5,6,14,.55)); will-change: transform; }
 .port .hero-ui::after { height: 78px; } .port .hero-ui::before { height: 46%; background: linear-gradient(transparent, rgba(5,6,12,.92) 62%); } .port .hero-copy { right: var(--pad); width: auto; bottom: calc(74px + env(safe-area-inset-bottom) + 2.6svh); } .port .hero-copy p { font-size: 16.5px; line-height: 1.36; margin-bottom: 14px; max-width: 23em; } .port .hero-act { flex-wrap: nowrap; gap: 10px; } .port .btn { min-height: 54px; padding: 0 20px; font-size: 15.5px; } .port .rate { display: none; }
 @media (max-height: 700px) { .port .hero-copy p span { display: none; } }
+@media (orientation: landscape) { .hero { --hh: max(100svh, 360px); } }
+@media (max-width: 1240px) { .hero:not(.port) .btn { min-height: 52px; padding: 0 20px; font-size: 15.5px; } .hero:not(.port) .hero-act { flex-wrap: nowrap; gap: 10px; } .hero:not(.port) .hero-copy p { margin-bottom: 16px; } }
+@media (max-height: 640px) and (orientation: landscape) { .hero-copy, .rate { bottom: 24px; } }
+/* a phone on its side */
+@media (max-height: 480px) and (orientation: landscape) { .hero-copy p, .rate { display: none; } }
+@media (max-width: 860px) and (orientation: landscape) { .hero-copy { bottom: calc(82px + env(safe-area-inset-bottom)); } .rate { display: none; } }
 @media (max-width: 374px) { .port .btn { padding: 0 15px; font-size: 15px; } }
 
 /* ---------- the wipe between places ---------- */

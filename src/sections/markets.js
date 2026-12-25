@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { stage } from '../gl/stage.js';
 import { makeCoin } from '../gl/coin.js';
 import { makeSea } from '../gl/sea.js';
+import { dress } from '../gl/sprites.js';
 import { feed, money, signed } from '../lib/feed.js';
 import { sound } from '../lib/sound.js';
 import { Spring, clamp, lerp, near } from '../lib/util.js';
@@ -18,7 +19,7 @@ export function markets({ calm, seams }) {
   const root = new THREE.Group(), L = new THREE.TextureLoader(), tx = f => { const t = L.load('./img/' + f); t.colorSpace = THREE.NoColorSpace; t.wrapS = THREE.MirroredRepeatWrapping; return t; };
   const word = document.createElement('canvas'), wt = new THREE.CanvasTexture(word); wt.colorSpace = THREE.NoColorSpace;
   const { back, skin, U, dip } = makeSea({ up: tx('sea-above.webp'), lo: tx('sea-below.webp'), wd: wt }), dv = new Float32Array(6); root.add(back, skin);
-  const stem = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: .5, depthTest: false })), coins = stage.ok ? feed.ids.map(id => { const c = makeCoin({ a: id, radius: 40, detail: 'lo' }); c.coin = id; c.stem = stem.clone(); c.stem.renderOrder = 4; c.renderOrder = 6; root.add(c, c.stem); return c; }) : [];
+  const stem = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: .5, depthTest: false })), coins = feed.ids.map(id => { const c = makeCoin({ a: id, radius: 40, detail: 'lo' }); c.coin = id; c.stem = stem.clone(); c.stem.renderOrder = 4; c.renderOrder = 6; root.add(c, c.stem); if (!stage.ok) { c.flat = document.createElement('i'); c.flat.dataset.coin = id; item[id].l.append(c.flat); } return c; });
   const drops = []; const dg = new THREE.CircleGeometry(1, 10), dm = new THREE.MeshBasicMaterial({ color: '#bcd4ff', transparent: true, depthTest: false });
 
   // ---- numbers
@@ -45,11 +46,11 @@ export function markets({ calm, seams }) {
       for (let i = 0; i < 6; i++) { const n = (dip[i - 1] || 0) + (dip[i + 1] || 0) - 2 * dip[i]; dv[i] += (-46 * dip[i] + n * 26 - 2.6 * dv[i]) * dt; dip[i] += dv[i] * dt; }
       const sr = sea.getBoundingClientRect(); const bob = x => { const i = clamp(Math.floor(x / W * 6), 0, 5); return Math.sin(x * .0061 + t * .72) * 7 + dip[i] * .7; };
       for (const c of coins) { const it = item[c.coin], b = it.l.getBoundingClientRect(), x0 = b.left + b.width / 2; if (it.lx === undefined || Math.abs(it.sl - sea.scrollLeft) > .5) it.x.v += 0; it.sl = sea.scrollLeft; it.x.to = 0; if (it.home !== undefined && Math.abs(it.home - (x0 + sea.scrollLeft)) > 2) it.x.v += it.home - (x0 + sea.scrollLeft); it.home = x0 + sea.scrollLeft; it.x.step(dt); it.y.step(dt); const x = x0 + it.x.v, y = it.y.v + bob(x) * (it.y.v > 0 ? .5 : .75) + Math.sin(t * .9 + it.r) * 3; const under = it.y.v > 0; if (it.was !== null && it.was !== under) { splash(x, under ? 190 : -190); sound.pluck(.35); } it.was = under;
-        const vis = x > -90 && x < W + 90; c.visible = c.stem.visible = vis; const lw = under ? y + cr + 12 : port ? 62 : 84; it.low = lerp(it.low ?? lw, lw, .16); it.box.style.transform = `translate3d(${it.x.v.toFixed(1)}px,${(wl - sr.top + r.top + it.low).toFixed(1)}px,0)`; if (!vis) continue;
+        const vis = x > -90 && x < W + 90; c.visible = c.stem.visible = vis; const lw = under ? y + cr + 12 : port ? 62 : 84; it.low = lerp(it.low ?? lw, lw, .16); it.box.style.transform = `translate3d(${it.x.v.toFixed(1)}px,${(wl - sr.top + r.top + it.low).toFixed(1)}px,0)`; if (!vis) continue; if (c.flat) c.flat.style.transform = `translate3d(${it.x.v.toFixed(1)}px,${(wl - sr.top + r.top + y).toFixed(1)}px,0)`;
         c.position.set(stage.x(x), stage.y(r.top + wl + y), 0); c.scale.setScalar(cr); c.rotation.set(-.12 + Math.sin(t * .7 + it.r) * .10, Math.sin(t * .5 + it.r * 2) * .34 + it.y.s * .003, clamp(it.x.s * -.0012, -.5, .5) + Math.sin(t * .6 + it.r) * .05); c.userData.u.uWet.value = lerp(c.userData.u.uWet.value, under ? .62 : 0, .12); c.userData.u.uTime.value = t; c.userData.u.uSeam.value.set(1, 0, 1e6);
         const s = Math.max(0, Math.abs(y) - cr); c.stem.scale.set(1.4, s, 1); c.stem.position.set(stage.x(x), stage.y(r.top + wl + (under ? s / 2 : -s / 2)), -2); }
       for (let i = drops.length; i--;) { const m = drops[i], p = m.p; p.vy += 560 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.y > wl + 8 && p.vy > 0) { root.remove(m); drops.splice(i, 1); continue; } m.position.set(stage.x(p.x), stage.y(r.top + p.y), 6); m.scale.setScalar(p.r); }
     } });
-  if (!stage.ok) { W = innerWidth; H = el.offsetHeight; read(true); }
+  if (!stage.ok) dress(el);
   return { read, get days() { return days; }, splash };
 }

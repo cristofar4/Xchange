@@ -15,6 +15,8 @@ export function shoot(size = 256, yaw = -.24, pitch = -.16) {
   }
   r.setRenderTarget(old); rt.dispose(); c.material.dispose(); return shots;
 }
+// no WebGL: the same pictures, taken beforehand
+export const flat = (base = './img/flat/') => Promise.all(Object.keys(COINS).map(id => { const i = new Image(); i.src = base + id + '.webp'; return i.decode().then(() => { shots[id] = i; }, () => {}); }));
 export const sprite = id => shots[id];
 // put a coin picture into an element: <i data-coin="btc">
 export function dress(root = document) { root.querySelectorAll('[data-coin]').forEach(e => { const id = e.dataset.coin; if (!shots[id] || e.dressed === id) return; e.dressed = id; const c = document.createElement('canvas'), n = Math.round((e.clientWidth || 40) * Math.min(3, devicePixelRatio || 1)); let q = shots[id]; while (q.width > n * 2) { const h = document.createElement('canvas'); h.width = h.height = q.width / 2; h.getContext('2d').drawImage(q, 0, 0, h.width, h.width); q = h; } c.width = c.height = n; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(q, 0, 0, n, n); e.replaceChildren(c); }); }

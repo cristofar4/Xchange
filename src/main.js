@@ -6,7 +6,7 @@ import { feed } from './lib/feed.js';
 import { sound } from './lib/sound.js';
 import { edges } from './lib/edges.js';
 import { nav } from './nav.js';
-import { shoot, dress } from './gl/sprites.js';
+import { shoot, flat, dress } from './gl/sprites.js';
 import { hero } from './sections/hero.js';
 import { how } from './sections/how.js';
 import { markets } from './sections/markets.js';
@@ -21,7 +21,7 @@ document.documentElement.classList.toggle('calm', calm);
 if (!location.hash) { history.scrollRestoration = 'manual'; scrollTo(0, 0); }
 
 // one link per candle
-$('.chart ul').innerHTML = [...document.querySelectorAll('[data-candle]')].map(s => `<li><a href="#${s.id}"><span>${s.dataset.candle}</span></a></li>`).join('');
+$('.chart ul').innerHTML = [...document.querySelectorAll('[data-candle]')].map(s => `<li><a href="#${s.id}"><span>${s.dataset.candle.replace(/ .+/, '<i>$&</i>')}</span></a></li>`).join('');
 
 const lenis = calm ? null : new Lenis({ lerp: .11, wheelMultiplier: 1, anchors: false });
 stage.box = $('.glbox'); const gl = stage.init($('#gl'));
@@ -45,7 +45,7 @@ const seams = stage.seams = edges({ calm }); let bar, parts = [];
 const fit = () => { seams.measure(); bar?.measure(); };
 await document.fonts.ready.catch(() => {});
 fit(); bar = nav({ calm, go });
-if (gl) { await loadCoinAssets('./img/'); shoot(); dress(); }
+await loadCoinAssets('./img/'); gl ? shoot() : await flat(); dress();
 const h = await hero({ calm }), ctx = { calm, seams, bar }, lim = limits(ctx); parts = [how(ctx), markets(ctx), lim, safety(ctx), uses(ctx), fees(ctx), start(ctx)]; lim.fit(); fit(); stage.resize();
 const snd = $('.snd'); snd.addEventListener('click', () => snd.setAttribute('aria-pressed', sound.toggle()));
 
@@ -53,4 +53,4 @@ let lw = innerWidth; addEventListener('resize', () => { if (innerWidth === lw &&
 gsap.ticker.lagSmoothing(500, 33);
 gsap.ticker.add((t, ms) => { const dt = Math.min(ms / 1000, .06); lenis?.raf(t * 1000); seams.frame(dt); bar.frame(t, dt); for (const p of parts) p.frame?.(t, dt); stage.frame(t, dt); });
 h.start(); feed.start(); document.documentElement.classList.add('ready');
-window.__x = { stage, bar, lenis, feed, h, sound, parts, to: (id, f = 0) => { const e = document.getElementById(id), y = e.getBoundingClientRect().top + scrollY + f * innerHeight; lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y); } };
+if (import.meta.env.DEV) window.__x = { stage, bar, lenis, feed, h, sound, parts, to: (id, f = 0) => { const e = document.getElementById(id), y = e.getBoundingClientRect().top + scrollY + f * innerHeight; lenis ? lenis.scrollTo(y, { immediate: true, force: true }) : scrollTo(0, y); } };

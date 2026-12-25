@@ -14,8 +14,8 @@ const N = 7, TAU = Math.PI * 2, SLOT = TAU / N;
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 export async function hero({ calm }) {
   const el = document.querySelector('.hero'), $ = s => el.querySelector(s), T1 = $('.w-this'), T2 = $('.w-that'), T3 = $('.near'), type = $('.hero-type'), ui = $('.hero-ui'), rate = $('.rate'), light = $('.hero-light');
-  const S = { ph: 0, pair: 0, intro: calm ? 1 : 0, wide: 0, flash: 0, k: .66, done: 0, flip: 1, th: 0, halo: calm ? 1 : 0, drag: false, vel: 0, mx: 0, my: 0, tx: 0, ty: 0 };
-  let W, H, port, K, cx, cy, Rx;
+  const q = new THREE.Vector3(), S = { ph: 0, pair: 0, intro: calm ? 1 : 0, wide: 0, flash: 0, k: .66, done: 0, flip: 1, th: 0, halo: calm ? 1 : 0, drag: false, vel: 0, mx: 0, my: 0, tx: 0, ty: 0 };
+  const TILT = -1.31, ROLL = -.115; let W, H, port, K, cx, cy, Rx, raise = 0;
   const root = new THREE.Group(), rig = new THREE.Group(), ring = new THREE.Group(); root.add(rig); rig.add(ring);
   const app = makeApp(matchMedia('(pointer: coarse)').matches ? 1.6 : 2), hands = await makeHands(), phone = makePhone(app.cv), ha = halo(), t0 = track(false, N), t1 = track(true, N), du = dust(), bl = blade();
   ha.renderOrder = 0; du.renderOrder = 1; t0.renderOrder = 2; phone.userData.body.renderOrder = 20; phone.userData.glass.renderOrder = 21; hands.renderOrder = 22; t1.renderOrder = 24; bl.renderOrder = 60;
@@ -25,8 +25,16 @@ export async function hero({ calm }) {
   function layout(w, h) {
     W = w; H = ui.offsetHeight || h; port = W < H * .82; el.classList.toggle('port', port);
     const ph = port ? Math.min(H * .435, W * 1.02) : Math.min(H * .655, W * .5); K = ph / PLATE.ph; cx = W / 2 + (port ? 0 : 0); cy = port ? H * .455 : H * .475; Rx = port ? W * .47 : Math.min(W * .365, H * .70);
-    hands.userData.u.fade.value = 1; fit();
+    hands.userData.u.fade.value = 1; fit(); clear();
   }
+  // Short windows: lift the ring until the coin that rests on the left stops short of the words under it.
+  function clear() {
+    raise = 0; if (port) return; const o = ui.getBoundingClientRect(), p = $('.hero-copy p'), act = $('.hero-act').getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(p); const t = g.getBoundingClientRect(), a = -SLOT / 2, cen = Math.exp(-Math.pow(a / .42, 2)), cam = stage.camera.position.z;
+    const at = u => { q.set(Math.sin(a) * Rx, -Math.cos(a) * Rx, 0).applyEuler(new THREE.Euler(TILT, 0, ROLL, 'ZXY')); const f = cam / (cam - q.z - cen * 40), r = size() * (1 + cen * .34) * f; return { x: cx + q.x * f, y: stage.h / 2 - (stage.h / 2 - (cy + H * .012 - u) + q.y) * f, r }; };
+    const free = u => { const c = at(u), lap = b => b.height && c.x - c.r < b.right + 12 && c.y + c.r > b.top - o.top - 12; return !lap(t) && !lap(act); };
+    while (raise < H * .13 && !free(raise)) raise += H * .01;
+  }
+  const size = () => Math.min(H * .083, W * (port ? .118 : .062));
   // the two words take all the room there is on each side of the phone
   let w1 = 120, w2 = 120;
   function fit() { const pw = PLATE.pw * K / 2, room = port ? W * .9 : W / 2 - pw - parseFloat(getComputedStyle(el).getPropertyValue('--padpx') || 40) + pw * .34; const solve = T => { let a = 50, b = 200; for (let i = 0; i < 9; i++) { const c = (a + b) / 2; T.style.fontVariationSettings = `"wdth" ${c},"wght" 850`; T.offsetWidth > room ? b = c : a = c; } return a; }; w1 = solve(T1); w2 = solve(port ? T3 : T2); }
@@ -38,7 +46,7 @@ export async function hero({ calm }) {
   quote(); feed.on(quote);
 
   // ---- one swap: the coin on your left goes through the light and lands on your right
-  let tl; const next = () => {
+  let tl, first; const next = () => {
     if (calm || S.drag) return; tl?.kill(); const to = (Math.round(S.ph / SLOT) - 1) * SLOT;
     tl = gsap.timeline({ onComplete: next }).to(S, { k: 1, duration: .5, ease: 'power2.in' }, 1.35).to(S, { th: 1, duration: .42, ease: 'power2.in' }, 1.35).to(S, { th: 0, duration: 1.1, ease: 'power2.inOut' }, 2.3).to(S, { ph: to, duration: 1.5, ease: 'power3.inOut' }, 1.3).to(S, { wide: 1, duration: .7, ease: 'power2.inOut' }, 1.7).to(S, { done: 1, duration: .25 }, 2.0).to(S, { flip: 0, duration: .01 }, 2.75).to(S, { flip: 1, duration: .55, ease: 'power2.inOut' }, 2.76).call(quote, null, 3.02).to(S, { done: 0, duration: .2 }, 2.95).set(S, { k: 0 }, 3.02).to(S, { k: .66, duration: .75, ease: 'power3.out' }, 3.1).to(S, { wide: 0, duration: 1.1, ease: 'power2.inOut' }, 2.9);
   };
@@ -50,7 +58,7 @@ export async function hero({ calm }) {
   const up = () => { S.press = null; if (!S.drag) return; S.drag = false; el.classList.remove('grabbing'); const to = Math.round((S.ph + S.vel * .28) / SLOT) * SLOT; tl = gsap.timeline({ onComplete: () => { quote(); gsap.to(S, { k: .66, done: 0, flip: 1, wide: 0, th: 0, duration: .5 }); next(); } }).to(S, { ph: to, duration: .9, ease: 'power3.out' }); S.vel = 0; };
   addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('blur', up);
 
-  const q = new THREE.Vector3(); let sc = 0;
+  let sc = 0;
   stage.add({ el, group: root, resize: layout, toggle(on) { on ? tl?.play() : tl?.pause(); },
     update(t, dt, r) {
       const I = S.intro, oy = r.top; S.mx = lerp(S.mx, S.tx, .06); S.my = lerp(S.my, S.ty, .06); const sh = clamp(-oy / (r.height - H || 1)); sc = lerp(sc, sh, .25); const z = sc * sc;
@@ -61,10 +69,10 @@ export async function hero({ calm }) {
       // ring of light
       const hr = (port ? Math.min(W * .47, H * .262) : H * .352) * (1 + z * 2.6); ha.position.set(X(cx - S.mx * 10), Y(cy - H * (port ? .035 : .004)), -60); ha.scale.setScalar(hr * 1.9); const hu = ha.material.uniforms; hu.t.value = t; hu.e.value = (.80 + S.flash * .5 + Math.sin(t * 1.7) * .03) * (1 - ss(.55, 1, sc)); hu.open.value = S.halo;
       // track
-      const tilt = -1.31 + S.my * .05, roll = -.115 + S.mx * .03, ey = cy + H * .012, R = Rx * (1 + z * 1.6) * lerp(1.7, 1, I);
+      const tilt = TILT + S.my * .05, roll = ROLL + S.mx * .03, ey = cy + H * .012 - raise, R = Rx * (1 + z * 1.6) * lerp(1.7, 1, I);
       for (const [m, f] of [[t0, 0], [t1, 1]]) { m.position.set(X(cx), Y(ey), 0); m.rotation.set(tilt, 0, 0); m.rotation.order = 'ZXY'; m.rotation.z = roll; m.scale.setScalar(R); const u = m.material.uniforms; u.t.value = t; u.ph.value = -Math.PI / 2 - S.ph + SLOT * .5; u.e.value = (f ? 1 : .62) * I * (1 - ss(.3, .7, sc)) * (.85 + S.flash * .8); }
       // coins
-      const dp = stage.dpr, cr = Math.min(H * .083, W * (port ? .118 : .062)); let fl = 0, near = null, nd = 9;
+      const dp = stage.dpr, cr = size(); let fl = 0, near = null, nd = 9;
       for (const c of coins) {
         const a = ang(c), sa = Math.sin(a), ca = Math.cos(a); // ca: 1 in front, -1 behind
         if (c.last !== undefined && c.last > 2.2 && a < -2.2) { c.pair = (c.pair + N) % PAIRS.length; c.set(...PAIRS[c.pair]); }
@@ -84,12 +92,11 @@ export async function hero({ calm }) {
       // words
       const wa = w1 * lerp(1, .80, S.wide), wb = w2 * lerp(.80, 1, S.wide); T1.style.fontVariationSettings = `"wdth" ${wa.toFixed(1)},"wght" 850`; (port ? T3 : T2).style.fontVariationSettings = `"wdth" ${wb.toFixed(1)},"wght" 850`;
       const out = sc * W * .5 + (1 - I) * W * .3; T1.style.transform = `translate3d(${(-out - S.mx * 14).toFixed(1)}px,0,0)`; (port ? T3 : T2).style.transform = `translate3d(${(out - S.mx * 14).toFixed(1)}px,0,0)`; type.style.opacity = (I * (1 - ss(.35, .8, sc))).toFixed(3); ui.style.opacity = (ss(.55, 1, I) * (1 - ss(.08, .4, sc))).toFixed(3); ui.style.visibility = sc > .5 ? 'hidden' : ''; if (light) light.style.opacity = (I * (1 - ss(.6, 1, sc))).toFixed(3);
-      app.set({ k: S.k, done: S.done, flip: S.flip }); const mn = new Date().getMinutes(); if (mn !== S.mn) { S.mn = mn; app.S.dirty = true; } if ((S.fr = (S.fr || 0) + 1) % 2 === 0 && app.draw()) phone.userData.tx.needsUpdate = true;
+      app.set({ k: S.k, done: S.done, flip: S.flip }); const mn = new Date().getMinutes(); if (mn !== S.mn) { S.mn = mn; app.S.dirty = true; } if (stage.ok && (S.fr = (S.fr || 0) + 1) % 2 === 0 && app.draw()) phone.userData.tx.needsUpdate = true;
     } });
-  if (!stage.ok) layout(innerWidth, innerHeight);
 
-  return { S, app, coins, pose(p = 0) { tl?.kill(); S.intro = 1; S.halo = 1; S.ph = -p * SLOT; }, start() {
+  return { S, app, coins, pose(p = 0) { tl?.kill(); first?.kill(); S.intro = 1; S.halo = 1; S.ph = -p * SLOT; }, start() {
     if (calm) { S.intro = S.halo = 1; return; }
-    gsap.timeline().to(S, { halo: 1, duration: 1.4, ease: 'power2.inOut' }).to(S, { intro: 1, duration: 1.7, ease: 'expo.out' }, .35).call(next, null, 1.5);
+    first = gsap.timeline().to(S, { halo: 1, duration: 1.4, ease: 'power2.inOut' }).to(S, { intro: 1, duration: 1.7, ease: 'expo.out' }, .35).call(next, null, 1.5);
   } };
 }

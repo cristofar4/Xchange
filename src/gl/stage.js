@@ -6,27 +6,31 @@ import { makeEnv } from './coin.js';
 export const stage = {
   ok: false, w: 0, h: 0, dpr: 1, parts: [], renderer: null, scene: null, camera: null, env: null, frames: 0,
 
+  // Without WebGL the page still runs: every part keeps its layout and its words moving, nothing is
+  // drawn, and the stylesheet puts pictures where the 3D would have been (.no-gl).
   init(canvas) {
+    this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(26, 1, 50, 20000);
     try {
       this.renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, stencil: true, powerPreference: 'high-performance' });
-    } catch { document.documentElement.classList.add('no-gl'); return false; }
+    } catch { document.documentElement.classList.add('no-gl'); this.resize(); return false; }
     const r = this.renderer; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.06; r.setClearColor(0, 0); r.sortObjects = true;
-    this.scene = new THREE.Scene(); this.env = this.scene.environment = makeEnv(r);
-    this.camera = new THREE.PerspectiveCamera(26, 1, 50, 20000);
+    this.env = this.scene.environment = makeEnv(r);
+    // a phone may take the graphics away while you are in another app; three.js brings back everything but the light
+    canvas.addEventListener('webglcontextrestored', () => { this.env = this.scene.environment = makeEnv(r); this.resize(); });
     this.ok = true; this.resize(); return true;
   },
   resize() {
-    if (!this.ok) return;
+    if (!this.camera) return;
     const w = document.documentElement.clientWidth, h = this.box ? this.box.clientHeight : innerHeight;
     this.w = w; this.h = h; this.dpr = Math.min(devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.75 : 2);
     if (this.quality) this.dpr *= this.quality;
-    this.renderer.setPixelRatio(this.dpr); this.renderer.setSize(w, h, false);
+    this.renderer?.setPixelRatio(this.dpr); this.renderer?.setSize(w, h, false);
     const c = this.camera; c.aspect = w / h; c.position.z = h / 2 / Math.tan(c.fov * Math.PI / 360); c.near = c.position.z / 20; c.far = c.position.z * 5; c.updateProjectionMatrix();
     for (const p of this.parts) p.resize?.(w, h);
   },
   // part: { el, group, update(t, dt, rect), resize(w,h) }
   add(part) {
-    part.group = part.group || new THREE.Group(); part.group.visible = false; this.scene.add(part.group); this.parts.push(part); part.ref = this.parts.length; if (this.ok) this.cut(part); if (this.ok && this.w) part.resize?.(this.w, this.h); return part;
+    part.group = part.group || new THREE.Group(); part.group.visible = false; this.scene.add(part.group); this.parts.push(part); part.ref = this.parts.length; if (this.ok) this.cut(part); if (this.w) part.resize?.(this.w, this.h); return part;
   },
   // Each part may only draw inside its own section. The shape between a section's elastic edge and
   // the next one goes into the stencil buffer, and everything the part owns is tested against it.
@@ -42,9 +46,10 @@ export const stage = {
   },
   x(px) { return px - this.w / 2; }, y(px) { return this.h / 2 - px; },
   frame(t, dt) {
-    if (!this.ok) return; let any = false;
+    let any = false;
     for (const p of this.parts) { p.rect = p.el.getBoundingClientRect(); p.on = p.rect.bottom > -(p.pad || 0) && p.rect.top < this.h + (p.pad || 0); }
-    for (const p of this.parts) { if (p.on !== p.was) { p.was = p.on; p.group.visible = p.mask.visible = p.on; p.toggle?.(p.on); } if (p.on) { p.update(t, dt, p.rect); if (p.count !== p.group.children.length) this.own(p); this.shape(p); any = true; } }
+    for (const p of this.parts) { if (p.on !== p.was) { p.was = p.on; p.group.visible = p.on; if (p.mask) p.mask.visible = p.on; p.toggle?.(p.on); } if (!p.on) continue; p.update(t, dt, p.rect); if (!this.ok) continue; if (p.count !== p.group.children.length) this.own(p); this.shape(p); any = true; }
+    if (!this.ok) return;
     if (any || this.dirty) { this.renderer.render(this.scene, this.camera); this.frames++; } this.dirty = any;
     this.govern(dt);
   },

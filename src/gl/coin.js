@@ -43,7 +43,7 @@ export function loadCoinAssets(base = './img/') {
 }
 
 const HEAD = /* glsl */`
-uniform sampler2D uAtlas, uRing; uniform float uIA, uIB, uGlow, uBend, uBendAt, uBendW, uWet, uTime, uDim;
+uniform sampler2D uAtlas, uRing; uniform float uIA, uIB, uGlow, uBend, uBendAt, uBendW, uWet, uTime, uDim, uReed;
 uniform vec3 uCut; uniform vec3 uMA, uMB, uEA, uEB, uDA, uDB; uniform vec3 uSeam; uniform vec2 uSeamO; uniform vec3 uHot;
 uniform mat3 normalMatrix; varying vec3 vO, vON;
 float gSide, gEdge;
@@ -67,7 +67,7 @@ export function makeCoin({ a = 'btc', b = null, radius = 100, detail = 'hi', env
   const u = {
     uAtlas: { value: shared.atlas }, uRing: { value: shared.ring }, uIA: { value: 0 }, uIB: { value: 0 }, uTime: { value: 0 }, uDim: { value: 1 },
     uMA: { value: new THREE.Color() }, uMB: { value: new THREE.Color() }, uEA: { value: new THREE.Color() }, uEB: { value: new THREE.Color() }, uDA: { value: new THREE.Color() }, uDB: { value: new THREE.Color() },
-    uSeam: { value: new THREE.Vector3(1, 0, 1e6) }, uSeamO: { value: new THREE.Vector2() }, uBend: { value: 0 }, uBendAt: { value: 0 }, uBendW: { value: 200 }, uGlow: { value: 0 }, uHot: { value: new THREE.Color(1.0, .93, .82) }, uWet: { value: 0 }, uCut: { value: new THREE.Vector3() },
+    uSeam: { value: new THREE.Vector3(1, 0, 1e6) }, uSeamO: { value: new THREE.Vector2() }, uBend: { value: 0 }, uBendAt: { value: 0 }, uBendW: { value: 200 }, uGlow: { value: 0 }, uHot: { value: new THREE.Color(1.0, .93, .82) }, uWet: { value: 0 }, uReed: { value: 1 }, uCut: { value: new THREE.Vector3() },
   };
   const m = new THREE.MeshStandardMaterial({ transparent: true, color: 0xffffff, metalness: 1, roughness: .25, envMap: env, envMapIntensity: 1.25 });
   m.onBeforeCompile = s => {
@@ -96,7 +96,7 @@ export function makeCoin({ a = 'btc', b = null, radius = 100, detail = 'hi', env
           if (face > .01) { vec2 ex = vec2(e,0.), ey = vec2(0.,e);
             float hx = relief(p + ex, id) - relief(p - ex, id), hy = relief(p + ey, id) - relief(p - ey, id);
             vec2 g = vec2(hx, hy)/(2.*e); on = normalize(on + vec3(-g.x*sg, -g.y, 0.)*face); }
-          else { float a = atan(vO.y, vO.x)*132.; float k = (1. - smoothstep(.05,.075,abs(vO.z)))*(1. - smoothstep(.02,.05,px)); on = normalize(on + vec3(-vO.y, vO.x, 0.)*cos(a)*.55*k); }
+          else { float a = atan(vO.y, vO.x)*132.; float k = (1. - smoothstep(.05,.075,abs(vO.z)))*(1. - smoothstep(.02,.05,px))*uReed; on = normalize(on + vec3(-vO.y, vO.x, 0.)*cos(a)*.55*k); }
           normal = normalize(normalMatrix*on); }`)
       .replace('#include <emissivemap_fragment>', /* glsl */`
         float w = 1.6; gEdge = exp(-pow(gSide/(w*2.2),2.))*1.6 + exp(-abs(gSide)/(w*11.))*.55; totalEmissiveRadiance += uHot*gEdge*uGlow;`)
