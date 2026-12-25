@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Xchange: this for that</title>
+<meta name="description" content="Xchange turns the crypto you have into the crypto you want. Pick two coins, read one number, slide it across the line.">
+<meta name="theme-color" content="#05060c">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="preload" href="./fonts/science-gothic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<a class="skip" href="#how">Skip to content</a>
+
+<header class="nav" data-logo="light" data-tag="light">
+  <a class="logo" href="#swap" aria-label="Xchange, back to the top"><svg viewBox="0 0 31 27" fill="none" aria-hidden="true"><path d="M3 24.6 28 2.4"/><path d="M3 2.4 28 24.6"/></svg><span aria-hidden="true">change</span></a>
+  <nav class="chart" aria-label="Sections">
+    <canvas aria-hidden="true"></canvas>
+    <ul></ul>
+    <span class="here" aria-hidden="true"></span>
+    <span class="cross" aria-hidden="true"></span>
+    <span class="last" aria-hidden="true"><b>100.00</b><em>You are the market. Read and it climbs, rush and it falls.</em></span>
+  </nav>
+  <button class="snd" type="button" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.2L12 18.4V5.6L7.2 9.5z" fill="currentColor"/><path class="w" d="M15.4 9.2a4 4 0 0 1 0 5.6M18 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="x" d="m16 9.8 4.4 4.4M20.4 9.8 16 14.2"/></svg></button>
+  <a class="open" href="#start">Open account</a>
+</header>
+
+<canvas id="gl" aria-hidden="true"></canvas><div class="glbox"></div>
+
+<main>
+<section class="hero" id="swap" data-candle="Swap" data-ink="light">
+  <div class="bg"><div class="hero-light"></div></div>
+  <div class="hero-pin hero-back"><h1 class="hero-type"><span class="w-this">This</span> <span class="sr">for</span> <span class="w-that">that.</span></h1></div>
+  <div class="hero-pin hero-front"><div class="hero-ui">
+    <div class="hero-copy">
+      <strong class="w-that near" aria-hidden="true">that.</strong>
+      <p>Xchange turns the crypto you have into the crypto you want. <span>Pick two coins, slide, done.</span></p>
+      <div class="hero-act"><a class="btn" href="#start"><span>Open an account</span></a><a class="btn glass" href="#how"><span>See how it works</span></a></div>
+    </div>
+    <p class="rate"><b></b><span></span></p>
+  </div></div>
+</section>
+<section class="cut how" id="how" data-candle="How it works" data-ink="light">
+  <div class="bg"></div>
+  <div class="how-in fg">
+    <h2>Four taps. <span>That’s all of it.</span></h2>
+    <div class="film"><video muted playsinline loop preload="none" poster="./media/how.webp" data-webm="./media/how.webm" data-mp4="./media/how.mp4" aria-label="Two hands hold a phone. A Bitcoin is picked, then Ether, one number appears, and a thumb slides the swap through."></video><button class="pp" type="button" aria-label="Pause the film"><i></i><i></i></button></div>
+    <ol class="slab" data-end="16">
+      <li data-t="0"><button type="button"><b>1</b><span><strong>Pick what you’re giving</strong><em>Any coin in your wallet. You’ll see what it’s worth right now.</em></span></button></li>
+      <li data-t="4"><button type="button"><b>2</b><span><strong>Pick what you want back</strong><em>Twelve coins, no tabs, no trading pairs to decode.</em></span></button></li>
+      <li data-t="8"><button type="button"><b>3</b><span><strong>Read one number</strong><em>What you get, after the fee. That’s the number you’ll receive.</em></span></button></li>
+      <li data-t="12"><button type="button"><b>4</b><span><strong>Slide it across</strong><em>The swap happens when you let go. Change your mind any time before that.</em></span></button></li>
+    </ol>
+  </div>
+</section>
+
+<section class="cut markets" id="markets" data-candle="Markets" data-ink="light">
+  <div class="bg"></div>
+  <h2>Who’s above water?</h2>
+  <div class="sea fg" tabindex="0" role="region" aria-label="How twelve coins have moved, best first"><ul></ul></div>
+  <div class="m-bar fg"><p><span class="count" aria-live="polite"></span> <span class="as-of"></span></p><div class="days" role="group" aria-label="Period"><button type="button" aria-pressed="true" data-d="1">24 hours</button><button type="button" aria-pressed="false" data-d="7">7 days</button><button type="button" aria-pressed="false" data-d="30">30 days</button></div></div>
+</section>
+
+<section class="cut limits" id="limits" data-candle="Limits" data-ink="light">
+  <div class="bg"><i class="beam"></i></div>
+  <svg class="rope" aria-hidden="true"><defs><path id="rope1"/><path id="rope2"/><linearGradient id="hist" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="deep" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7fa0ff" stop-opacity=".34"/><stop offset="1" stop-color="#7fa0ff" stop-opacity="0"/></linearGradient></defs><path class="area"/><path class="hist"/><path class="now"/><circle class="dot" r="5"/><g class="words"><text class="l0"><textPath href="#rope2"></textPath></text><text class="l1"><textPath href="#rope1"></textPath></text></g><g class="string"><path/><path/><path/></g></svg>
+  <div class="sloth"><img src="./img/sloth.webp" width="1300" height="1600" alt="A sloth hanging upside down from the price line, looking straight at you" loading="lazy" draggable="false"><i></i><i></i></div>
+  <div class="tagline fg"><button class="grab" type="button" role="slider" aria-label="Your price" aria-orientation="vertical"><b></b><span></span></button></div>
+  <p class="nowtag fg"></p>
+  <div class="lim-copy fg">
+    <h2><span class="sr">Name your price.</span> <span class="then" aria-label="Then do nothing."></span></h2>
+    <p>Set the price you’d be happy with and close the app. If the market gets there, Xchange swaps for you. If it never does, nothing happens and it costs nothing.</p>
+    <div class="pick" role="group" aria-label="Coin"><button type="button" aria-pressed="true" data-id="btc"><i data-coin="btc"></i>BTC</button><button type="button" aria-pressed="false" data-id="eth"><i data-coin="eth"></i>ETH</button><button type="button" aria-pressed="false" data-id="sol"><i data-coin="sol"></i>SOL</button></div>
+  </div>
+</section>
+
+<section class="cut safety" id="safety" data-candle="Safety" data-ink="light">
+  <div class="bg"></div>
+  <div class="safe-in fg">
+    <h2>Scammers stay on the other side of the glass.</h2>
+    <ul class="wins">
+      <li><button type="button" aria-pressed="false"><span class="lie"><i>Xchange Suport</i>Hi, this is Xchange Support. Send me the code you just got.</span><span class="truth"><i>What we say</i>We never ask for a code. Nobody who does is us.</span></button></li>
+      <li><button type="button" aria-pressed="false"><span class="lie"><i>Security Alert!!</i>Your account is locked. Enter your 12 words to open it.</span><span class="truth"><i>What we say</i>Your recovery words open your wallet. Type them into nothing.</span></button></li>
+      <li><button type="button" aria-pressed="false"><span class="lie"><i>Official Giveaway (real)</i>Send 0.1 BTC, get 0.2 back today.</span><span class="truth"><i>What we say</i>Nobody doubles crypto. The first half is the whole trick.</span></button></li>
+      <li><button type="button" aria-pressed="false"><span class="lie"><i>Unknown number</i>Hey, it’s me, new number. Can you send USDT quickly?</span><span class="truth"><i>What we say</i>Call the old number first. Crypto can’t be pulled back.</span></button></li>
+    </ul>
+  </div>
+</section>
+
+<section class="cut uses" id="uses" data-candle="Uses" data-ink="dark">
+  <div class="bg"></div>
+  <div class="uses-in fg">
+    <h2>Crypto is only useful when it turns into something.</h2>
+    <div class="board">
+      <figure class="pola" data-usd="3" data-id="btc" style="--x:3%;--y:8%;--r:-5deg"><img src="./img/p-stall.webp" width="900" height="918" alt="Plantain roasting at a roadside stall, with groundnuts in bottles" loading="lazy" draggable="false"><figcaption><b></b><span>boli and groundnuts for two</span></figcaption></figure>
+      <figure class="pola" data-usd="6" data-id="sol" style="--x:27%;--y:30%;--r:3.5deg"><img src="./img/p-market.webp" width="900" height="918" alt="Baskets piled with red peppers and tomatoes at a market" loading="lazy" draggable="false"><figcaption><b></b><span>a week of pepper</span></figcaption></figure>
+      <figure class="pola" data-usd="2" data-id="doge" style="--x:51%;--y:5%;--r:-2.5deg"><img src="./img/p-friends.webp" width="900" height="918" alt="Four friends laughing at something on a phone" loading="lazy" draggable="false"><figcaption><b></b><span>data for the group chat</span></figcaption></figure>
+      <figure class="pola" data-usd="35" data-id="eth" style="--x:75%;--y:27%;--r:5deg"><img src="./img/p-selfie.webp" width="900" height="918" alt="A selfie in an orange jumper in front of a painted wall" loading="lazy" draggable="false"><figcaption><b></b><span>that orange jumper</span></figcaption></figure>
+      <svg class="arrows" aria-hidden="true" viewBox="0 0 1000 560" preserveAspectRatio="none"></svg>
+    </div>
+    <p class="note">The prices are rough guesses. The exchange rates are real.</p>
+  </div>
+</section>
+
+<section class="cut fees" id="fees" data-candle="Fees" data-ink="light">
+  <div class="bg"></div>
+  <div class="fees-in fg">
+    <h2>Find our fee.</h2>
+    <p class="fee-lead"></p>
+    <div class="coin-spot"><p class="found" aria-live="polite"></p></div>
+    <div class="calc"><label for="sum">Swap</label><output class="sum" for="sum"></output><span class="keep"></span><input id="sum" type="range" min="0" max="90" value="30" step="1"></div>
+  </div>
+</section>
+</main>
+
+<footer class="cut start" id="start" data-candle="Start" data-ink="light">
+  <div class="bg"></div>
+  <div class="ecl"><div class="ecl-in fg">
+    <h2>Even the sun and the moon swap places.</h2>
+    <form class="join" novalidate><label class="sr" for="mail">Your email</label><input id="mail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="Your email" required><button class="btn" type="submit"><span>Open an account</span></button></form>
+    <p class="said" role="status"></p>
+  </div></div>
+  <div class="mine fg">
+    <div class="mine-t"><h3>The chart you just drew</h3><p class="tale"></p><button type="button" class="btn glass save"><span>Save it</span></button></div>
+    <canvas role="img" aria-label="A candle chart of your visit, one candle per section"></canvas>
+  </div>
+  <div class="foot fg"><nav aria-label="More"><ul class="links"></ul></nav><p>Crypto can lose value fast, and you can lose all of what you put in. Don’t trade money you need.</p><p class="cr"></p></div>
+</footer>
+
+<div class="wipe" aria-hidden="true"><i class="o"><strong></strong></i><i class="b"><strong></strong></i></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
