@@ -16,7 +16,7 @@ To put it online, import this repository at vercel.com. Vercel detects Vite, so 
 | Section | What happens |
 | --- | --- |
 | Navbar | It is a price chart, and the visitor is the market. Every section is a candle that grows while you read it: read and it climbs, rush and it falls. The lit candle is where you are. Click any candle to go there. |
-| Swap | A phone in two hands, inside a ring of light, with twelve coins going round it. Every coin that crosses the light comes out as another. |
+| Swap | A phone in two hands, inside a ring of light, with seven coins going round it. Every coin that crosses the light comes out as another. |
 | How it works | The phone film, four steps on one slab, each step lit while it happens. Click a step to jump to it. |
 | Markets | Coins that went up fly over the sea, coins that went down are under it. Switch between 24 hours, 7 and 30 days. |
 | Limits | A sloth hangs from the price you name. Drag the price tag. |
@@ -25,7 +25,7 @@ To put it online, import this repository at vercel.com. Vercel detects Vite, so 
 | Fees | A magnifying glass over a coin. The fee is cut to scale in the coin, so you have to look for it. |
 | Start | The moon crosses the sun as you scroll, and the sign-up form appears in the dark. Below it is the chart the visitor drew by scrolling, to save as a picture. |
 
-Visitors who ask their device for less motion get still versions. Everything works with a keyboard.
+Visitors who ask their device for less motion get still versions. A device without WebGL gets the same page with pictures of the coins (`public/img/flat/`) instead of 3D. Everything works with a keyboard.
 
 ## Change things
 

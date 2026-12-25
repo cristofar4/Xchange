@@ -190,6 +190,7 @@ put(sub(58,31,.2,.5,1.3,1.4),40.0,-13,hall=-12)
 # ---------- 0:40  everything holds its breath ----------
 t=tt(2.35); hush=sum(np.sin(TAU*float(mf(m))*t*(1+d)+k)*a for k,(m,a,d) in enumerate(((AB5,.5,0),(AB5,.5,.0011),(EB5+12,.3,0),(EB5+12,.3,-.0013),(C5+12,.18,.0007)))); put(ends(hush*smooth([(0,0),(.3,.25),(.8,.7),(1,1)],t/2.35),.2,.05),40.1,-32,hall=-3)
 for a,g in((41.0,-18),(41.25,-23)): put(sub(62,38,.03,.14,.4,1.5),a,g)
+for t,m,p in((41.0,C5,-.14),(41.25,EB5,.14)): PL(t,m,-25,p,.30,-9,bus='fx'); put(rhodes(m,.55,.5),t,-30,p,bus='pad',hall=-11); CN(t,m+12,-33,p,.4,-9)          # "Your turn.": the first two notes of the name, left hanging
 put(back(crash(1.3)),41.18,-14); put(riser(.95,float(mf(M('Db2'))),float(mf(M('Db5'))),1,.5),41.55,-17,hall=-12)
 swish(42.38,.62,-11,(-.95,.95),220,4200,1400,.8); swish(42.38,.62,-11,(.95,-.95),420,5600,1800,.8)
 g=tt(.5); u=(g/.5)**1.5
