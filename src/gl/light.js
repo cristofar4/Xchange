@@ -8,9 +8,9 @@ export const NOISE = 'float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7))
 
 // the ring of light: orange where you give, blue where you get, white where they meet
 export const halo = () => new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ ...GLOW, uniforms: { t: { value: 0 }, e: { value: 1 }, open: { value: 1 } }, vertexShader: VS, fragmentShader: `varying vec2 v; uniform float t, e, open; ${NOISE}
-  void main(){ vec2 p = v*1.9; float r = length(p), a = atan(p.y,p.x); float w = ns(vec2(a*1.6 + t*.12, t*.18))*.05 + ns(vec2(a*5. - t*.2, t*.3))*.012; float d = r - 1. - w + .03; float side = smoothstep(-.62,.62, p.x + p.y*.30);
+  void main(){ vec2 p = v*1.9; float r = length(p), a = atan(p.y,p.x); vec2 cs = p/max(r,.001); float w = ns(cs*1.7 + vec2(t*.12, 4. + t*.16))*.034 + ns(cs*5. + vec2(9. - t*.2, t*.24))*.010; float d = r - 1. - w + .03; float side = smoothstep(-.62,.62, p.x + p.y*.30);
     vec3 col = mix(vec3(1.,.27,.05), vec3(.07,.24,1.), side); float meet = exp(-pow((side - .5)*5.2, 2.)); vec3 hot = mix(col*1.25 + .10, vec3(1.,.93,.90), .30 + .70*meet);
-    float flow = .62 + .38*sin(a*2. - t*.9 + ns(vec2(a*3., t*.4))*3.); float inn = d < 0. ? 1. : .72; float ad = abs(d);
+    float flow = .62 + .38*sin(a*2. - t*.9 + ns(cs*2.6 + vec2(3., t*.35))*3.); float inn = d < 0. ? 1. : .72; float ad = abs(d);
     float core = exp(-pow(ad/.0075,2.))*(.85 + meet*.5), g1 = exp(-ad*24.)*.62, g2 = exp(-ad*7.)*.34*inn, g3 = exp(-ad*2.4)*.12;
     float fil = exp(-pow((d + .055 + .02*sin(a*3. + t*.7))/.005,2.))*.35 + exp(-pow((d - .05 - .025*sin(a*2. - t*.5))/.004,2.))*.28;
     float arc = smoothstep(open*3.9, open*3.9 - .5, abs(atan(p.x, -p.y))); vec3 c = hot*core*1.5 + col*((g1 + g2)*flow + g3 + fil*flow) + hot*meet*(g1*.8); float edge = smoothstep(1.9, 1.35, r); gl_FragColor = vec4(c*e*arc*edge, 0.); }` }));

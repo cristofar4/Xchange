@@ -9,10 +9,17 @@ const L = new THREE.TextureLoader();
 export async function makeHands(src = './img/hands-phone.webp') {
   const t = await L.loadAsync(src); t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4;
   const C = c => ({ value: new THREE.Color(c) }), V = (...a) => ({ value: new THREE.Vector3(...a) });
-  const u = { t: { value: t }, warm: C('#ff5a1a'), cool: C('#2a5cff'), kw: { value: 1 }, kc: { value: 1 }, amb: { value: .5 }, lp: V(0, 0, 200), lc: C('#ffffff'), li: { value: 0 }, lr: { value: 260 }, sh: { value: new THREE.Vector4(0, 0, 90, 0) }, sh2: { value: new THREE.Vector4(0, 0, 90, 0) }, fade: { value: 0 }, th: { value: new THREE.Vector2() }, scr: { value: 1 } };
+  const u = { t: { value: t }, warm: C('#ff5a1a'), cool: C('#2a5cff'), kw: { value: 1 }, kc: { value: 1 }, amb: { value: .5 }, lp: V(0, 0, 200), lc: C('#ffffff'), li: { value: 0 }, lr: { value: 260 }, sh: { value: new THREE.Vector4(0, 0, 90, 0) }, sh2: { value: new THREE.Vector4(0, 0, 90, 0) }, fade: { value: 0 }, th: { value: new THREE.Vector2() }, bone: { value: new THREE.Vector2() }, scr: { value: 1 } };
   const m = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, depthTest: false, toneMapped: false,
-    // th moves the tip of the right thumb; the push fades out towards the knuckle
-    vertexShader: 'uniform vec2 th; varying vec2 v; varying vec3 w; void main(){ v = uv; vec3 q = position; vec2 P = vec2(uv.x*1000., 372. + (1. - uv.y)*1128.); q.xy += th*exp(-pow(distance(P, vec2(655.,708.))/82., 2.)); vec4 p = modelMatrix*vec4(q,1.); w = p.xyz; gl_Position = projectionMatrix*viewMatrix*p; }',
+    // th pushes the tip of the right thumb; bone turns its two joints (x at the base, y in the middle), so it can reach across the screen
+    vertexShader: /* glsl */`uniform vec2 th, bone; varying vec2 v; varying vec3 w;
+      vec2 turn(vec2 p, vec2 c, float a){ float s = sin(a), k = cos(a); p -= c; return vec2(k*p.x - s*p.y, s*p.x + k*p.y) + c; }
+      void main(){ v = uv; vec3 q = position; vec2 P = vec2(uv.x*1000., 372. + (1. - uv.y)*1128.), P0 = P, B = vec2(772.,822.), J = vec2(716.,680.), T = vec2(640.,711.);
+        if (bone.x != 0. || bone.y != 0.) {
+          vec2 e = T - J, f = J - B; float h = dot(P - J, e)/dot(e,e), g = dot(P - B, f)/dot(f,f); float free = 1. - smoothstep(742., 806., P.x + max(0., 700. - P.y)*.35);
+          float tip = smoothstep(-.30,.42,h)*(1. - smoothstep(62.,120., length(P - J - e*clamp(h,0.,1.2)))), arm = smoothstep(.06,.86,max(g, h > 0. ? 1. : g))*(1. - smoothstep(74.,150., min(length(P - B - f*clamp(g,0.,1.)), length(P - J - e*clamp(h,0.,1.2)))))*free;
+          P = turn(P, J, bone.y*tip); P = turn(P, B, bone.x*arm); q.xy += vec2(P.x - P0.x, P0.y - P.y); }
+        q.xy += th*exp(-pow(distance(P0, vec2(655.,708.))/82., 2.)); vec4 p = modelMatrix*vec4(q,1.); w = p.xyz; gl_Position = projectionMatrix*viewMatrix*p; }`,
     fragmentShader: /* glsl */`
       uniform sampler2D t; uniform vec3 warm, cool, lp, lc; uniform float kw, kc, amb, li, lr, fade, scr; uniform vec4 sh, sh2; varying vec2 v; varying vec3 w;
       vec3 skin(float l){ vec3 a = vec3(.013,.005,.004), b = vec3(.21,.085,.05), c = vec3(.80,.47,.33), d = vec3(1.,.86,.74); return l < .34 ? mix(a,b,l/.34) : l < .8 ? mix(b,c,(l-.34)/.46) : mix(c,d,(l-.8)/.2); }
@@ -31,7 +38,7 @@ export async function makeHands(src = './img/hands-phone.webp') {
         col = col*(1. + col*.18)/(1. + col*.62); col = pow(col, vec3(.4545));                          // roll the highlights off, then to screen values
         float a = c.a*mix(1., smoothstep(.0, .22, v.y), fade); gl_FragColor = vec4(col, a);
       }` });
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(PLATE.w, PLATE.h, 50, 56), m); mesh.position.set(PLATE.w / 2 - PLATE.cx, PLATE.cy - PLATE.top - PLATE.h / 2, 12); mesh.userData.u = u; return mesh;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(PLATE.w, PLATE.h, 80, 90), m); mesh.position.set(PLATE.w / 2 - PLATE.cx, PLATE.cy - PLATE.top - PLATE.h / 2, 12); mesh.userData.u = u; return mesh;
 }
 
 const rr = (w, h, r) => { const s = new THREE.Shape(), x = -w / 2, y = -h / 2, k = r * .36; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.bezierCurveTo(x + w - k, y, x + w, y + k, x + w, y + r); s.lineTo(x + w, y + h - r); s.bezierCurveTo(x + w, y + h - k, x + w - k, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.bezierCurveTo(x + k, y + h, x, y + h - k, x, y + h - r); s.lineTo(x, y + r); s.bezierCurveTo(x, y + k, x + k, y, x + r, y); return s; };
