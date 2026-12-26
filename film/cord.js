@@ -1,6 +1,6 @@
 // A line you can hang things on: a strip that follows any path, with a hot core and a glow round it.
 import * as THREE from 'three';
-import { GLOW } from '../src/gl/light.js';
+import { GLOW } from './gl/light.js';
 export class Cord {
   constructor(scene, n = 260, { width = 40, core = .09, glow = 1, c0 = '#ff6a2a', c1 = c0, order = 30, solid = false } = {}) {
     this.n = n; this.width = width; this.p = new Float32Array(n * 6); const s = new Float32Array(n * 4), idx = []; for (let i = 0; i < n; i++) { s.set([i / (n - 1), -1, i / (n - 1), 1], i * 4); if (i < n - 1) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); } }

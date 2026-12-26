@@ -1,6 +1,6 @@
 // Pieces that travel between shots: the "for" pill, the beam, and the words.
 import * as THREE from 'three';
-import { GLOW } from '../src/gl/light.js';
+import { GLOW } from './gl/light.js';
 import { W, H, SC } from './studio.js';
 export const R0 = 430, PILL = 4.4;
 // the same pill that sits between the two cards in the app (68 x 38 there), drawn big

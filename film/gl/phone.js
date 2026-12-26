@@ -9,7 +9,7 @@ const L = new THREE.TextureLoader();
 export async function makeHands(src = './img/hands-phone.webp') {
   const t = await L.loadAsync(src); t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4;
   const C = c => ({ value: new THREE.Color(c) }), V = (...a) => ({ value: new THREE.Vector3(...a) });
-  const u = { t: { value: t }, warm: C('#ff5a1a'), cool: C('#2a5cff'), kw: { value: 1 }, kc: { value: 1 }, amb: { value: .5 }, lp: V(0, 0, 200), lc: C('#ffffff'), li: { value: 0 }, lr: { value: 260 }, sh: { value: new THREE.Vector4(0, 0, 90, 0) }, sh2: { value: new THREE.Vector4(0, 0, 90, 0) }, fade: { value: 0 }, th: { value: new THREE.Vector2() }, bone: { value: new THREE.Vector2() }, scr: { value: 1 } };
+  const u = { t: { value: t }, warm: C('#ff3486'), cool: C('#6f3dff'), kw: { value: 1 }, kc: { value: 1 }, amb: { value: .5 }, lp: V(0, 0, 200), lc: C('#ffffff'), li: { value: 0 }, lr: { value: 260 }, sh: { value: new THREE.Vector4(0, 0, 90, 0) }, sh2: { value: new THREE.Vector4(0, 0, 90, 0) }, fade: { value: 0 }, th: { value: new THREE.Vector2() }, bone: { value: new THREE.Vector2() }, scr: { value: 1 } };
   const m = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, depthTest: false, toneMapped: false,
     // th pushes the tip of the right thumb; bone turns its two joints (x at the base, y in the middle), so it can reach across the screen
     vertexShader: /* glsl */`uniform vec2 th, bone; varying vec2 v; varying vec3 w;
@@ -32,7 +32,7 @@ export async function makeHands(src = './img/hands-phone.webp') {
         vec3 col = al*amb*(.16 + .5*f*f);
         col += warm*kw*(al*2.1*o*(1. - .62*side) + (pow(max(dot(n,normalize(lo + eye)),0.),15.)*(.20 + .75*l) + edge*max(n.x*-1. + .25,0.)*.75)*(1. - .6*side));
         col += cool*kc*(al*2.5*b*(.36 + .64*side) + (pow(max(dot(n,normalize(lb + eye)),0.),15.)*(.22 + .75*l) + edge*max(n.x + .25,0.)*.95)*(.4 + .6*side));
-        vec2 q = vec2(v.x*1000., 372. + (1. - v.y)*1128.); float ph = 1. - smoothstep(0., 150., max(abs(q.x - 603.)-150., 0.) + max(abs(q.y - 580.) - 312., 0.)); col += al*vec3(.55,.7,1.)*scr*ph*.55*(.4 + .6*n.z);   // the screen's own light on the thumbs
+        vec2 q = vec2(v.x*1000., 372. + (1. - v.y)*1128.); float ph = 1. - smoothstep(0., 150., max(abs(q.x - 603.)-150., 0.) + max(abs(q.y - 580.) - 312., 0.)); col += al*vec3(.78,.60,1.)*scr*ph*.55*(.4 + .6*n.z);   // the screen's own light on the thumbs
         vec3 d = lp - w; float D = length(d); d /= D; float at = 1./(1. + pow(D/lr, 2.6)); col += lc*li*at*(al*2.4*max(dot(n,d),0.) + pow(max(dot(n,normalize(d + eye)),0.),22.)*.55*(.3 + l));
         col *= 1. - sh.w*(1. - smoothstep(.3, 1.3, length((w.xy - sh.xy)/sh.z))); col *= 1. - sh2.w*(1. - smoothstep(.3, 1.3, length((w.xy - sh2.xy)/sh2.z)));
         col = col*(1. + col*.18)/(1. + col*.62); col = pow(col, vec3(.4545));                          // roll the highlights off, then to screen values
@@ -45,7 +45,7 @@ const rr = (w, h, r) => { const s = new THREE.Shape(), x = -w / 2, y = -h / 2, k
 
 export function makePhone(screenCanvas) {
   const g = new THREE.Group(), P = PLATE, bez = 9.5;
-  const body = new THREE.Mesh(new THREE.ExtrudeGeometry(rr(P.pw - 5, P.ph - 5, P.r - 2), { depth: 16, bevelEnabled: true, bevelThickness: 2.6, bevelSize: 2.6, bevelSegments: 5, curveSegments: 20 }), new THREE.MeshStandardMaterial({ color: '#b9bcc6', metalness: 1, roughness: .27, envMapIntensity: 1.25, transparent: true }));
+  const body = new THREE.Mesh(new THREE.ExtrudeGeometry(rr(P.pw - 5, P.ph - 5, P.r - 2), { depth: 16, bevelEnabled: true, bevelThickness: 2.6, bevelSize: 2.6, bevelSegments: 5, curveSegments: 20 }), new THREE.MeshStandardMaterial({ color: '#c3b8d6', metalness: 1, roughness: .27, envMapIntensity: 1.25, transparent: true }));
   body.position.z = -19; g.add(body);
   const tx = new THREE.CanvasTexture(screenCanvas); tx.colorSpace = THREE.NoColorSpace; tx.generateMipmaps = true; tx.minFilter = THREE.LinearMipmapLinearFilter; tx.anisotropy = 8;
   const W = P.pw - 5.5, H = P.ph - 5.5, u = { t: { value: tx }, sz: { value: new THREE.Vector2(W, H) }, bz: { value: bez }, r: { value: P.r - 2 }, on: { value: 1 }, tilt: { value: new THREE.Vector2() }, flash: { value: 0 }, seam: { value: 0 }, op: { value: 1 } };
@@ -57,11 +57,11 @@ export function makePhone(screenCanvas) {
       void main(){
         vec2 p = (v - .5)*sz; float d = box(p, sz*.5, r), s = box(p, sz*.5 - bz, r - bz*.78), px = fwidth(p.x);
         if (d > px) discard; vec3 c = vec3(.004,.004,.007);
-        float rim = smoothstep(-2.2, -.4, d); vec3 rc = mix(vec3(1.,.36,.10), vec3(.18,.36,1.), smoothstep(-.35,.35,v.x - .5 + (v.y - .5)*.18)); c += rc*rim*.55;
+        float rim = smoothstep(-2.2, -.4, d); vec3 rc = mix(vec3(1.,.24,.62), vec3(.50,.28,1.), smoothstep(-.35,.35,v.x - .5 + (v.y - .5)*.18)); c += rc*rim*.55;
         vec2 uv = (p + sz*.5 - bz)/(sz - 2.*bz); vec3 ui = texture2D(t, uv).rgb; float in_ = 1. - smoothstep(-px, px, s);
         float isl = box(p - vec2(0., sz.y*.5 - bz - 17.), vec2(33., 9.4), 9.4); ui = mix(vec3(.0), ui, smoothstep(-px, px, isl));
         vec3 k = ui*on + flash*vec3(.9,.95,1.)*.5; c = mix(c, k, in_);
-        float gl = smoothstep(.0,.012, (v.x*.62 + v.y*.36) - .74 - tilt.x*.22)*smoothstep(.0,.6,v.y); c += gl*in_*vec3(.055,.06,.075);                              // one clean reflection across the glass
+        float gl = smoothstep(.0,.012, (v.x*.62 + v.y*.36) - .74 - tilt.x*.22)*smoothstep(.0,.6,v.y); c += gl*in_*vec3(.062,.052,.080);                              // one clean reflection across the glass
         gl_FragColor = vec4(c, (1. - smoothstep(-px, px, d))*op);
       }` }));
   glass.position.z = .5; g.add(glass); g.rotation.z = P.lean; g.userData = { u, tx, body, glass }; return g;

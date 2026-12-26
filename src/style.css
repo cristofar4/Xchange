@@ -3,7 +3,7 @@
 @font-face{font-family:Kanit;src:url(../fonts/kanit-500.woff2) format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:Kanit;src:url(../fonts/kanit-600.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"Playfair Display";src:url(../fonts/playfair-italic.woff2) format("woff2");font-weight:400 900;font-style:italic;font-display:swap}
-:root{--ink:#07040f;--panel:#0e0819;--v:#7a2bff;--p:#a03cff;--l:#cfa8ff;--m:#ff2d8d;--lime:#d7ff3e;--mut:#b3a9c9;--hair:rgba(207,168,255,.16);--pad:clamp(18px,4.4vw,72px);--r:clamp(22px,2.6vw,38px);--that:linear-gradient(96deg,#8b3dff 2%,#b98bff 38%,#ecd9ff 78%,#fff);--sans:Kanit,system-ui,sans-serif;--serif:"Playfair Display",Georgia,serif}
+:root{--ink:#07040f;--panel:#0e0819;--v:#7a2bff;--p:#a03cff;--l:#cfa8ff;--m:#ff2d8d;--lime:#d7ff3e;--mut:#b3a9c9;--hair:rgba(207,168,255,.16);--pad:clamp(18px,4.4vw,72px);--r:clamp(22px,2.6vw,38px);--sans:Kanit,system-ui,sans-serif;--serif:"Playfair Display",Georgia,serif}
 *{box-sizing:border-box;margin:0}
 html{background:var(--ink);color:#fff;font:300 clamp(16px,.45vw + 13.2px,20px)/1.5 var(--sans);-webkit-text-size-adjust:100%;scrollbar-width:none}
 html::-webkit-scrollbar{display:none}
@@ -21,8 +21,11 @@ img,video,canvas,svg{display:block}
 main{position:relative;z-index:1}
 
 h1,h2,h3{font-weight:500;letter-spacing:-.022em;line-height:.98;text-wrap:balance}
-h1 em,h2 em,h3 em{font:italic 500 1.08em/.98 var(--serif);letter-spacing:-.018em;background:var(--that);-webkit-background-clip:text;background-clip:text;color:transparent;padding:.04em .1em .16em .04em;margin:-.04em -.1em -.16em -.04em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+h1 em,h2 em,h3 em{--a:#8b3dff;--b:#b98bff;--c:#ecd9ff;--d:#fff;font:italic 500 1.08em/.98 var(--serif);letter-spacing:-.018em;background:linear-gradient(96deg,var(--a) 2%,var(--b) 38%,var(--c) 78%,var(--d)) no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent;padding:.04em .1em .16em .04em;margin:-.04em -.1em -.16em -.04em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 h2{font-size:clamp(40px,6.1vw,104px)}
+.wd{display:inline-block;white-space:nowrap}.ch{display:inline-block;position:relative}.wait{opacity:0}
+.pour em{background-image:linear-gradient(96deg,var(--a) .7%,var(--b) 12.7%,var(--c) 26%,var(--d) 33%,#fff 42%,#ff9de0 48%,rgba(255,90,200,0) 56%);background-size:300% 100%;background-position:100% 0}.pour.go em{animation:pour 1.6s cubic-bezier(.35,0,.15,1) var(--wait,0ms) both}
+@keyframes pour{0%{background-position:100% 0;filter:blur(9px) drop-shadow(0 0 26px #ff7ad9)}62%{filter:blur(0) drop-shadow(0 0 26px rgba(214,130,255,.9))}100%{background-position:0 0;filter:blur(0) drop-shadow(0 0 0 rgba(214,130,255,0))}}
 
 .btn{--h:54px;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;height:var(--h);padding:0 28px;border-radius:99px;font-weight:500;font-size:17px;white-space:nowrap;overflow:hidden;isolation:isolate;background:linear-gradient(96deg,#7a1cff,#b13cff 60%,#d06bff);box-shadow:0 10px 40px -8px rgba(160,60,255,.75),inset 0 1px 0 rgba(255,255,255,.35);transition:box-shadow .4s,transform .4s}
 .btn::before{content:"";position:absolute;inset:-60% -10%;z-index:-1;background:radial-gradient(36% 60% at 30% 100%,#fff,#ffb3ea 40%,transparent 70%),radial-gradient(40% 70% at 74% 100%,#ffd9ff,#ff5ac0 45%,transparent 72%);transform:translateY(74%);transition:transform .7s cubic-bezier(.2,.9,.2,1)}
@@ -48,7 +51,7 @@ h2{font-size:clamp(40px,6.1vw,104px)}
 @media (min-width:1081px){.curtain{display:none}}
 
 /* ---------- the opening shot ---------- */
-.journey{height:625svh;position:relative}
+.journey{height:725svh;margin-bottom:-100svh;position:relative}
 .pin{position:sticky;top:0;height:100svh;overflow:clip;touch-action:pan-y}
 .hero,.ring,.deal{position:absolute;inset:0;will-change:transform,opacity}
 .hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(98px,13.2svh,150px) var(--pad) 0}
@@ -88,7 +91,7 @@ h2{font-size:clamp(40px,6.1vw,104px)}
 .note{margin-top:12px;font-size:15px;color:var(--mut)}
 
 /* ---------- a sheet slides over the picture ---------- */
-.sheet{position:relative;z-index:2;background:var(--ink);border-radius:var(--r) var(--r) 0 0;padding:clamp(90px,13vh,170px) var(--pad)}
+.sheet{position:relative;z-index:2;background:var(--ink);border-radius:var(--r) var(--r) 0 0;padding:clamp(90px,13vh,170px) var(--pad)}.sheet+.sheet{margin-top:calc(var(--r)*-1)}
 .how{min-height:100svh}
 
 @media (max-width:760px){

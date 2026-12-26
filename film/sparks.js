@@ -1,6 +1,6 @@
 // Sparks and shock rings, worked out from time alone, so any frame can be drawn on its own (and time may run slow).
 import * as THREE from 'three';
-import { GLOW, VS } from '../src/gl/light.js';
+import { GLOW, VS } from './gl/light.js';
 export function sparks(scene, R, SC = 1) {
   const all = [];
   const burst = (at, x, y, z, col, { n = 80, v = 520, size = 5, life = 1.4, ring = 1, up = .25, order = 58, fall = 260 } = {}) => { const g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), s = new Float32Array(n * 4); for (let i = 0; i < n; i++) { const a = R() * 6.283, u = Math.pow(R(), .6); s.set([Math.cos(a) * u, Math.sin(a) * u * .9 + up, (R() - .3), .35 + R() * .65], i * 4); } g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('s', new THREE.BufferAttribute(s, 4));

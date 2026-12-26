@@ -18,7 +18,7 @@ export const stage = {
   add(s) { this.scenes.push(s); if (this.w) s.resize?.(this.w, this.h); return s; },
   frame(t, dt) {
     let on = null;
-    for (const s of this.scenes) { const r = s.el.getBoundingClientRect(), v = r.bottom > 1 && r.top < this.h - 1; if (v !== s.on) { s.on = v; s.toggle?.(v); } if (!v) continue; s.update(t, dt, r); if (!on || r.top < this.h * .5) on = s; }
+    for (const s of this.scenes) { const r = s.el.getBoundingClientRect(), v = r.bottom > (s.over ? this.h : 0) + 1 && r.top < this.h - 1; /* over: the next sheet has slid all the way across it */ if (v !== s.on) { s.on = v; s.toggle?.(v); } if (!v) continue; s.update(t, dt, r); if (!on || r.top < this.h * .5) on = s; }
     if (this.ok && on) { this.renderer.render(on.scene, on.camera); this.govern(dt); }
   },
   // a phone that cannot keep up gets fewer pixels, never fewer frames

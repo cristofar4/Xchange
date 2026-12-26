@@ -101,7 +101,7 @@ export async function journey(ctx) {
   if (touch) addEventListener('deviceorientation', e => { if (e.gamma == null) return; S.tx = clamp(e.gamma / 28, -1, 1); S.ty = clamp((e.beta - 45) / 40, -1, 1); }, { passive: true });
   let due = 0; feed.on(() => { if (!ok || performance.now() < due) return; due = performance.now() + 4000; IDS.forEach(id => { board(id, boards[id].c); boards[id].t.needsUpdate = true; }); });
 
-  const api = stage.add({ el, scene, camera, update, resize, S, P, step(n) { S.ft = Math.round(S.ft) + n; S.idle = -4; }, hands,
+  const api = stage.add({ el, over: true, scene, camera, update, resize, S, P, step(n) { S.ft = Math.round(S.ft) + n; S.idle = -4; }, hands,
     // the coin goes white hot and turns over while both hands reach in
     melt(over = true) { if (!ok) return; const g = ctx.gsap; g.killTweensOf(S, 'heat,reach'); g.timeline().to(S, { heat: 1.1, reach: 1, duration: .34, ease: 'power2.out' }).to(S, { heat: 0, duration: 1.3, ease: 'power2.inOut' }, .5).to(S, { reach: 0, duration: 1, ease: 'elastic.out(1,.6)' }, .55); if (over) g.to(S, { spun: Math.round(S.spun) + 2, duration: 1.5, ease: 'power3.inOut' }); },
     // a door swings shut on one coin and opens on another

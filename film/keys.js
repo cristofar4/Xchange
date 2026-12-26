@@ -1,6 +1,6 @@
 // Small timing toolkit: keyframes with eases, and light drawn along a path.
 import * as THREE from 'three';
-import { GLOW } from '../src/gl/light.js';
+import { GLOW } from './gl/light.js';
 export const lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, TAU = Math.PI * 2, rad = d => d * Math.PI / 180;
 export const E = { lin: x => x, soft: x => x * x * (3 - 2 * x), io: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, io5: x => x < .5 ? 16 * x ** 5 : 1 - Math.pow(-2 * x + 2, 5) / 2, in: x => x * x * x, out: x => 1 - Math.pow(1 - x, 3), out5: x => 1 - Math.pow(1 - x, 5), expo: x => x >= 1 ? 1 : 1 - Math.pow(2, -10 * x), inx: x => x <= 0 ? 0 : Math.pow(2, 10 * x - 10), back: x => 1 + 2.4 * Math.pow(x - 1, 3) + 1.4 * Math.pow(x - 1, 2), snap: x => 1 - Math.pow(1 - x, 4) * Math.cos(x * 7), hold: x => x < 1 ? 0 : 1 };
 // key(t, [time, value], [time, value, ease], ...)
@@ -11,7 +11,7 @@ export const wob = (t, s = 0) => (Math.sin(t * 1.13 + s * 7.1) + Math.sin(t * 2.
 
 // A stroke of light along a curve: bright at the head, thinning towards the tail, always facing the camera.
 export class Ribbon {
-  constructor(scene, pts, { n = 220, width = 60, c0 = '#ff5a1c', c1 = c0, order = 40, closed = false, tension = .5, core = 1, depth = false } = {}) {
+  constructor(scene, pts, { n = 220, width = 60, c0 = '#ff2d8d', c1 = c0, order = 40, closed = false, tension = .5, core = 1, depth = false } = {}) {
     this.curve = pts.getPoint ? pts : new THREE.CatmullRomCurve3(pts.map(p => p.isVector3 ? p : new THREE.Vector3(...p)), closed, 'centripetal', tension); this.n = n; this.width = width; const g = this.g = new THREE.BufferGeometry(), idx = []; this.p = new Float32Array(n * 6); const s = new Float32Array(n * 4); for (let i = 0; i < n; i++) { s.set([i / (n - 1), -1, i / (n - 1), 1], i * 4); if (i < n - 1) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); } }
     g.setAttribute('position', new THREE.BufferAttribute(this.p, 3)); g.setAttribute('s', new THREE.BufferAttribute(s, 2)); g.setIndex(idx);
     this.u = { c0: { value: new THREE.Color(c0) }, c1: { value: new THREE.Color(c1) }, head: { value: 0 }, len: { value: .5 }, e: { value: 1 }, core: { value: core }, t: { value: 0 } };
@@ -24,4 +24,4 @@ export class Ribbon {
   set(cam, head, len = .4, e = 1, t = 0, wide = this.width) { const on = e > .003 && head > 0 && head - len < 1; this.m.visible = on; if (!on) return; this.u.head.value = head; this.u.len.value = len; this.u.e.value = e; this.u.t.value = t; const { n, p, path, a, b, c, v, d } = this; for (let i = 0; i < n; i++) { a.copy(path[i]); b.copy(path[Math.min(n - 1, i + 1)]).sub(path[Math.max(0, i - 1)]); v.copy(cam.position).sub(a); c.crossVectors(b, v).normalize(); d.copy(a).addScaledVector(c, -wide); p.set([d.x, d.y, d.z], i * 6); d.copy(a).addScaledVector(c, wide); p.set([d.x, d.y, d.z], i * 6 + 3); } this.g.attributes.position.needsUpdate = true; }
 }
 // long thin streak across the lens
-export const streak = () => new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ ...GLOW, uniforms: { e: { value: 0 }, c0: { value: new THREE.Color('#ff5a1c') }, c1: { value: new THREE.Color('#2458ff') } }, vertexShader: 'varying vec2 v; void main(){ v = uv*2. - 1.; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 v; uniform float e; uniform vec3 c0, c1; void main(){ float x = abs(v.x), y = abs(v.y); vec3 c = mix(c0, c1, smoothstep(-.12,.12,v.x)); float a = exp(-x*4.2)*smoothstep(1.,.6,x); vec3 o = c*(exp(-y*34.)*.55 + exp(-y*9.)*.10)*a + vec3(1.,.96,.93)*(exp(-pow(y*80.,2.))*exp(-x*6.)*.9 + exp(-(x*x*900. + y*y*60.))*.35); gl_FragColor = vec4(o*e, 0.); }' }));
+export const streak = () => new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ ...GLOW, uniforms: { e: { value: 0 }, c0: { value: new THREE.Color('#ff2d8d') }, c1: { value: new THREE.Color('#7a3bff') } }, vertexShader: 'varying vec2 v; void main(){ v = uv*2. - 1.; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 v; uniform float e; uniform vec3 c0, c1; void main(){ float x = abs(v.x), y = abs(v.y); vec3 c = mix(c0, c1, smoothstep(-.12,.12,v.x)); float a = exp(-x*4.2)*smoothstep(1.,.6,x); vec3 o = c*(exp(-y*34.)*.55 + exp(-y*9.)*.10)*a + vec3(1.,.96,.93)*(exp(-pow(y*80.,2.))*exp(-x*6.)*.9 + exp(-(x*x*900. + y*y*60.))*.35); gl_FragColor = vec4(o*e, 0.); }' }));

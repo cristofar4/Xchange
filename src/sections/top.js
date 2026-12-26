@@ -20,6 +20,7 @@ export function top(ctx) {
   sel.forEach((s, k) => { s.dataset.was = s.value; s.onchange = () => choose(k); }); amt.oninput = count; feed.on(count); count(); f.onsubmit = e => { e.preventDefault(); ctx.go('#join'); };
   const turn = $('.turn', f); turn.innerHTML = svg('<path d="M4 8h14l-4-4M20 16H6l4 4"/>'); turn.onclick = () => { const v = got.value.replace(/,/g, ''), [a, b] = sel.map(s => s.value); sel[0].value = b; sel[1].value = a; sel.forEach((s, k) => { s.dataset.was = s.value; $(`.side.${k ? 'get' : 'give'} i`, f).dataset.coin = s.value; ctx.j?.choose(k ? 1 : -1, s.value); }); if (parseFloat(v) > 0) amt.value = +(+v).toPrecision(6); count(); ctx.j?.melt(); sound.whoosh(); };
   ctx.pick = (a, b) => { sel[0].value = a; sel[1].value = b === a ? (a === 'usdt' ? 'btc' : 'usdt') : b; sel.forEach((s, k) => { s.dataset.was = s.value; $(`.side.${k ? 'get' : 'give'} i`, f).dataset.coin = s.value; ctx.j?.choose(k ? 1 : -1, s.value); }); count(); };
+  ctx.want = id => { const a = sel[0].value; ctx.pick(a === id ? (id === 'btc' ? 'eth' : 'btc') : a, id); ctx.go('#swap'); };
   const live = $('.live span'), tell = () => { live.textContent = feed.live ? 'Every screen is a live price' : 'Real prices on every screen'; }; tell(); feed.on(tell);
   return { tags };
 }

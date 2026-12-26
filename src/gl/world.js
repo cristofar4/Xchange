@@ -7,13 +7,13 @@ const quad = () => new THREE.PlaneGeometry(1, 1);
 
 // The glow under the first screen: a slow purple melt that breaks up into square blocks at its edge.
 export function horizon() {
-  const u = { t: { value: 0 }, e: { value: 1 }, px: { value: new THREE.Vector2(1, 1) }, top: { value: .42 }, sun: { value: new THREE.Vector3(.5, .4, .3) }, m: { value: new THREE.Vector2(.5, .5) }, cell: { value: 26 }, up: { value: 0 } };
-  const o = new THREE.Mesh(quad(), new THREE.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, transparent: true, vertexShader: full, fragmentShader: `varying vec2 v; uniform float t, e, top, cell, up; uniform vec2 px, m; uniform vec3 sun; ${NOISE}${HEAT}
+  const u = { t: { value: 0 }, e: { value: 1 }, px: { value: new THREE.Vector2(1, 1) }, top: { value: .42 }, sun: { value: new THREE.Vector3(.5, .4, .3) }, m: { value: new THREE.Vector2(.5, .5) }, cell: { value: 26 }, up: { value: 0 }, cap: { value: 4 }, dusk: { value: 0 } };
+  const o = new THREE.Mesh(quad(), new THREE.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, transparent: true, vertexShader: full, fragmentShader: `varying vec2 v; uniform float t, e, top, cell, up, cap, dusk; uniform vec2 px, m; uniform vec3 sun; ${NOISE}${HEAT}
     float field(vec2 q){ float x = (q.x/px.x - .5)*2., y = q.y/px.y - up*.9; float line = top - .30*pow(abs(x),2.2)*.9 + (fbm(vec2(x*1.9 + t*.03, t*.05)) - .5)*.16;
       float blob = 0.; for (int i = 0; i < 5; i++) { float f = float(i), s = fract(f*.618 + .13), k = fract(t*(.018 + .012*s) + s*7.); vec2 c = vec2((s*2. - 1.)*.82 + sin(t*.17 + f*2.)*.06, mix(-.18, line + .10, k)); vec2 d = vec2((x - c.x)*px.x/px.y*.5, y - c.y); blob += (.0036 + .0034*s)*(1. - k*.7)/(dot(d,d) + .0040); } blob *= 1. - min(up*1.6, 1.);
       vec2 md = (q/px - m)*vec2(px.x/px.y, 1.); return 1.02 - smoothstep(-.30, 1., y/max(line,.05))*1.12 + min(blob, 1.)*.20 + exp(-dot(md,md)*30.)*.10; }
     void main(){ vec2 q = v*px, g = q/cell, id = floor(g), f = fract(g); float smooth_ = field(q), hard = field((id + .5)*cell), r = h1(id + 3.); float tw = .5 + .5*sin(t*(.5 + r*1.4) + r*40.); smooth_ *= 1. - up*.34; hard *= 1. - up*.34; float edge = smoothstep(.16,.34,hard)*(1. - smoothstep(.62,.86,hard)); float pick = step(.62, h1(id*1.7 + 9.));
-      float x = mix(smooth_, hard + (r - .5)*.26*tw, edge*pick*.85); vec3 c = heat(x);
+      float x = mix(smooth_, hard + (r - .5)*.26*tw, edge*pick*.85); x -= dusk*smoothstep(top*1.02, top*.12, v.y); float sm = clamp(.5 + .5*(cap - x)/.09, 0., 1.); x = mix(cap, x, sm) - .09*sm*(1. - sm); vec3 c = heat(x);
       float ln = max(smoothstep(1. - 1.6/cell, 1., f.x), smoothstep(1. - 1.6/cell, 1., f.y)); c += vec3(.55,.38,1.)*ln*.055*(1. - smoothstep(.5,.8,x));
       vec2 d = (v - sun.xy)*vec2(px.x/px.y, 1.); c += vec3(.44,.14,.95)*exp(-dot(d,d)/(sun.z*sun.z))*.42; c += (h1(q + t) - .5)*.018; gl_FragColor = vec4(c, e); }` })); o.frustumCulled = false; o.renderOrder = -100; o.userData.u = u; return o;
 }

@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { stage } from '../src/gl/stage.js';
 import { loadCoinAssets, makeEnv, makeCoin } from '../src/gl/coin.js';
-import { shoot } from '../src/gl/sprites.js';
+import { shoot } from './gl/sprites.js';
 import { Post } from './post.js';
 import { E, clamp, lerp } from './keys.js';
 export const Q = new URLSearchParams(location.search), W = +(Q.get('w') || 1920), H = +(Q.get('h') || 1080), SC = +(Q.get('s') || 1), TALL = H > W, FOV = 26, D = H / 2 / Math.tan(FOV / 2 * Math.PI / 180);

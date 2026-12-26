@@ -1,56 +1,35 @@
-// The market as a sea. The surface is 0%: coins that went up float over it, coins that
-// went down are under it, and how far is how much. Real sunset, real water, real prices.
-import * as THREE from 'three';
-import { stage } from '../gl/stage.js';
-import { makeCoin } from '../gl/coin.js';
-import { makeSea } from '../gl/sea.js';
-import { dress } from '../gl/sprites.js';
+// The twelve: a reel of pictures you can throw, what went up, what went down, and every coin as a button.
+import { COINS, IDS } from '../coins.js';
 import { feed, money, signed } from '../lib/feed.js';
+import { $, $$, clamp, lerp, calm } from '../lib/util.js';
 import { sound } from '../lib/sound.js';
-import { Spring, clamp, lerp, near } from '../lib/util.js';
+const ORDER = ['sol', 'btc', 'doge', 'eth', 'avax', 'usdc', 'link', 'ltc', 'xrp', 'bnb', 'ada', 'usdt'], cls = v => v < -.05 ? 'dn' : v > .05 ? 'up' : '';
+export function markets(ctx) {
+  const el = $('#markets'), reel = $('.reel', el);
+  const line = (id, w = 300, h = 90) => { const v = feed.hist[id].slice(-30), lo = Math.min(...v), hi = Math.max(...v), flat = (hi - lo) / hi < .004, y = q => flat ? h * .55 : h * .82 - (q - lo) / (hi - lo) * h * .66, p = v.map((q, i) => `${(i / (v.length - 1) * w).toFixed(1)} ${y(q).toFixed(1)}`); return { d: 'M' + p.join('L'), end: y(v.at(-1)) }; };
+  reel.innerHTML = ORDER.map(id => { const l = line(id); return `<article class="card" role="listitem" data-id="${id}"><header><i data-coin="${id}"></i><span><b>${COINS[id].name}</b><small>${id.toUpperCase()}</small></span><span class="chg"></span></header><div class="shot"><img src="./art/s/${id}.webp" width="512" height="512" loading="lazy" alt="${COINS[id].ad.join(' ')}" draggable="false"><svg viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g-${id}" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#12061f" stop-opacity="0"/><stop offset="1" stop-color="#12061f" stop-opacity=".85"/></linearGradient></defs><path d="M0 0H300V90H0Z" fill="url(#g-${id})"/><path class="ln" pathLength="1" d="${l.d}"/></svg></div><footer><span><small>Price now</small><b class="px1"></b></span><button type="button" class="btn sm"><span>Swap</span></button></footer></article>`; }).join('');
+  const cards = $$('.card', reel), want = id => { ctx.want(id); sound.coin(); }; cards.forEach(c => { $('button', c).onclick = () => want(c.dataset.id); $('button', c).setAttribute('aria-label', `Swap into ${COINS[c.dataset.id].name}`); });
+  // which card is in focus: the point of attention travels from the first card to the last as you scroll
+  let now = null; const focus = () => { const max = reel.scrollWidth - reel.clientWidth, k = max > 0 ? reel.scrollLeft / max : 0, a = cards[0], x = reel.scrollLeft + lerp(a.offsetWidth * .5, reel.clientWidth - a.offsetWidth * .5, k); let b = cards[0], d = 1e9; for (const c of cards) { const q = Math.abs(c.offsetLeft + c.offsetWidth / 2 - x); if (q < d) { d = q; b = c; } } if (b !== now) { now?.classList.remove('on'); (now = b).classList.add('on'); } };
+  const to = i => { const c = cards[clamp(i, 0, cards.length - 1)], max = reel.scrollWidth - reel.clientWidth, w = c.offsetWidth, k = clamp((c.offsetLeft + w / 2 - w * .5) / (max + reel.clientWidth - w)); reel.scrollTo({ left: k * max, behavior: calm ? 'auto' : 'smooth' }); };
+  reel.addEventListener('scroll', focus, { passive: true }); focus(); $$('[data-reel]', el).forEach(b => b.onclick = () => { to(cards.indexOf(now) + +b.dataset.reel); sound.tick(); });
+  // a mouse can throw it; fingers already can
+  let g = null; reel.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button || e.target.closest('button')) return; g = { x: e.clientX, s: reel.scrollLeft, v: 0, l: e.clientX, t: performance.now() }; reel.classList.add('drag'); }); addEventListener('pointermove', e => { if (!g) return; const n = performance.now(); g.v = lerp(g.v, (e.clientX - g.l) / Math.max(1, n - g.t), .5); g.l = e.clientX; g.t = n; reel.scrollLeft = g.s - (e.clientX - g.x); });
+  addEventListener('pointerup', () => { if (!g) return; const s = reel.scrollLeft - g.v * 320; g = null; const o = { v: reel.scrollLeft }; ctx.gsap.to(o, { v: s, duration: .7, ease: 'power3.out', onUpdate: () => { reel.scrollLeft = o.v; }, onComplete: () => { reel.classList.remove('drag'); } }); }); reel.addEventListener('dragstart', e => e.preventDefault());
 
-export function markets({ calm, seams }) {
-  const el = document.querySelector('.markets'), sea = el.querySelector('.sea'), list = el.querySelector('.sea ul'), tabs = [...el.querySelectorAll('.days button')], when = el.querySelector('.as-of'), h2 = el.querySelector('h2');
-  let days = 1, order = [], W = 0, H = 0, wl = 0, cr = 40, port = false;
-  list.innerHTML = feed.ids.map(id => `<li data-id="${id}"><div><b>${id.toUpperCase()}</b><strong></strong><span></span></div></li>`).join('');
-  const item = Object.fromEntries([...list.children].map(l => [l.dataset.id, { l, box: l.firstChild, pct: l.querySelector('strong'), px: l.querySelector('span'), y: new Spring(0, 46, 8.4), x: new Spring(0, 60, 13), r: Math.random() * 6, was: null }]));
-
-  // ---- pictures
-  const root = new THREE.Group(), L = new THREE.TextureLoader(), tx = f => { const t = L.load('./img/' + f); t.colorSpace = THREE.NoColorSpace; t.wrapS = THREE.MirroredRepeatWrapping; return t; };
-  const word = document.createElement('canvas'), wt = new THREE.CanvasTexture(word); wt.colorSpace = THREE.NoColorSpace;
-  const { back, skin, U, dip } = makeSea({ up: tx('sea-above.webp'), lo: tx('sea-below.webp'), wd: wt }), dv = new Float32Array(6); root.add(back, skin);
-  const stem = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: .5, depthTest: false })), coins = feed.ids.map(id => { const c = makeCoin({ a: id, radius: 40, detail: 'lo' }); c.coin = id; c.stem = stem.clone(); c.stem.renderOrder = 4; c.renderOrder = 6; root.add(c, c.stem); if (!stage.ok) { c.flat = document.createElement('i'); c.flat.dataset.coin = id; item[id].l.append(c.flat); } return c; });
-  const drops = []; const dg = new THREE.CircleGeometry(1, 10), dm = new THREE.MeshBasicMaterial({ color: '#bcd4ff', transparent: true, depthTest: false });
-
-  // ---- numbers
-  const top = () => Math.max(3, ...feed.ids.map(i => Math.abs(feed.change(i, days))));
-  function read(first) {
-    order = [...feed.ids].sort((a, b) => feed.change(b, days) - feed.change(a, days)); const m = top(), up = wl - (port ? 128 : 176), dn = H - wl - (port ? 250 : 260);
-    order.forEach((id, k) => { const it = item[id], c = feed.change(id, days); it.l.style.order = k; it.c = c; it.y.to = c >= 0 ? -(cr * .62 + Math.pow(c / m, .5) * Math.max(20, up - cr)) : cr * .72 + Math.pow(-c / m, .8) * Math.max(20, dn - cr); if (first) { it.y.v = it.y.to; } it.pct.textContent = signed(c); it.px.textContent = money(feed.price(id)); it.k = k; });
-    const n = order.filter(i => feed.change(i, days) > 0).length; when.textContent = feed.live ? 'Live prices' : feed.mode === 'daily' ? "Today's prices" : `Prices from ${new Date(feed.asOf + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`; when.classList.toggle('live', feed.live); el.querySelector('.count').textContent = `${n} of ${order.length} coins are up ${days === 1 ? 'today' : `over ${days} days`}.`;
+  // ---------- going up, going down ----------
+  const ups = $('.ups', el), downs = $('.downs', el), tabs = $$('.when button', el), WORD = { 1: 'the last 24 hours', 7: 'the last week', 30: 'the last month' }; let sig = ''; const split = d => { const v = IDS.map(id => feed.change(id, d)); return Math.min(v.filter(x => x > .05).length, v.filter(x => x < -.05).length); }; let days = [1, 7, 30].find(d => split(d) > 2) || [1, 7, 30].sort((a, b) => split(b) - split(a))[0]; tabs.forEach(q => q.setAttribute('aria-pressed', +q.dataset.d === days)); // opens on the first stretch that has something in both lists
+  const row = (id, v, max) => `<li><button type="button" data-id="${id}" style="--w:0%" data-w="${(14 + 86 * Math.abs(v) / max).toFixed(1)}%"><i data-coin="${id}"></i><span>${COINS[id].name}</span><b class="${cls(v)}">${signed(v)}</b></button></li>`;
+  function list(fresh) {
+    const all = IDS.map(id => ({ id, v: feed.change(id, days) })).filter(c => Math.abs(c.v) >= .05), u = all.filter(c => c.v > 0).sort((a, b) => b.v - a.v).slice(0, 5), d = all.filter(c => c.v < 0).sort((a, b) => a.v - b.v).slice(0, 5), max = Math.max(...all.map(c => Math.abs(c.v)), .1), s = [...u, 0, ...d].map(c => c.id).join(); if (!fresh && s === sig) { [...u, ...d].forEach(c => { const b = $(`.moves button[data-id="${c.id}"]`, el); if (b) { b.lastChild.textContent = signed(c.v); b.style.setProperty('--w', (14 + 86 * Math.abs(c.v) / max).toFixed(1) + '%'); } }); return; } sig = s;
+    ups.innerHTML = u.map(c => row(c.id, c.v, max)).join('') || `<li class="none">Nothing over ${WORD[days]}. It happens.</li>`; downs.innerHTML = d.map(c => row(c.id, c.v, max)).join('') || `<li class="none">Nothing over ${WORD[days]}. Enjoy it.</li>`;
+    $$('.moves li button', el).forEach((b, i) => { b.onclick = () => want(b.dataset.id); if (!calm && fresh) b.animate([{ opacity: 0, transform: `translateY(${i < u.length ? 40 : -40}px)` }, { opacity: 1, transform: 'none' }], { duration: 620, delay: (i % 6) * 55, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'backwards' }); setTimeout(() => b.style.setProperty('--w', b.dataset.w), 60 + (i % 6) * 70); });
   }
-  tabs.forEach(b => b.addEventListener('click', () => { days = +b.dataset.d; tabs.forEach(t => t.setAttribute('aria-pressed', t === b)); read(); sound.tick(); }));
-  const splash = (x, k) => { const i = clamp(Math.floor(x / W * 6), 0, 5); dv[i] += k; if (calm || !stage.ok) return; for (let n = 0; n < 9 && drops.length < 90; n++) { const m = new THREE.Mesh(dg, dm); m.renderOrder = 61; m.p = { x: x + (Math.random() - .5) * cr, y: wl, vx: (Math.random() - .5) * 170, vy: -90 - Math.random() * 230, r: 1.2 + Math.random() * 2.8 }; root.add(m); drops.push(m); } };
+  tabs.forEach(b => b.onclick = () => { days = +b.dataset.d; tabs.forEach(q => q.setAttribute('aria-pressed', q === b)); list(true); sound.tick(); });
+  let shown = false; new IntersectionObserver((e, o) => { if (e.at(-1).isIntersecting) { o.disconnect(); shown = true; list(true); } }, { rootMargin: '0px 0px -12% 0px' }).observe($('.moves', el));
 
-  // the headline is part of the picture, so the water can cover it
-  function type() {
-    const k = Math.min(stage.dpr || 1, 1.5), x = word.getContext('2d'); word.width = W * k; word.height = H * k; x.scale(k, k); x.clearRect(0, 0, W, H); x.textAlign = 'center'; x.fillStyle = '#fff'; const lines = port ? ['Who’s', 'above', 'water?'] : ['Who’s above', 'water?']; const f = s => { x.font = `850 ${s}px "Science Gothic"`; if ('fontStretch' in x) x.fontStretch = 'normal'; if ('letterSpacing' in x) x.letterSpacing = -s * .012 + 'px'; };
-    let s = 100; f(s); const w = Math.max(...lines.map(l => x.measureText(l).width)); s = Math.min(s * (W - (port ? 44 : 100)) / w, (port ? .165 : .30) * H); f(s); const lh = s * .84, base = wl + s * (port ? .20 : .17); lines.forEach((l, i) => x.fillText(l, W / 2, base - (lines.length - 1 - i) * lh)); wt.needsUpdate = true; h2.style.fontSize = s + 'px';
-  }
-  let mx = null; el.addEventListener('pointermove', e => { const y = e.clientY - el.getBoundingClientRect().top; if (mx && Math.abs(y - wl) < 90) { const v = clamp((e.clientY - mx.y) * 1.5 + Math.abs(e.clientX - mx.x) * .25, -26, 26); const i = clamp(Math.floor(e.clientX / W * 6), 0, 5); dv[i] += v * 1.4; if (Math.abs(v) > 12) sound.pluck(.15); } mx = { x: e.clientX, y: e.clientY }; });
-  feed.on(() => read());
-
-  stage.add({ el, group: root, resize(w, h) { W = w; H = el.offsetHeight; port = w < 760; wl = Math.round(H * (port ? .50 : .505)); cr = port ? 33 : clamp(w * .0305, 30, 52); el.style.setProperty('--wl', wl + 'px'); U.sz.value.set(W, H); U.wl.value = wl; back.material.uniforms.land.value = W / H > .9 ? 1 : 0; back.scale.set(W, H, 1); skin.scale.set(W, H, 1); type(); read(true); for (const id of feed.ids) item[id].x.v = item[id].x.to = 0; },
-    update(t, dt, r) {
-      U.t.value = t; const cy = stage.y(r.top + H / 2); back.position.set(0, cy, 0); skin.position.set(0, cy, 0);
-      for (let i = 0; i < 6; i++) { const n = (dip[i - 1] || 0) + (dip[i + 1] || 0) - 2 * dip[i]; dv[i] += (-46 * dip[i] + n * 26 - 2.6 * dv[i]) * dt; dip[i] += dv[i] * dt; }
-      const sr = sea.getBoundingClientRect(); const bob = x => { const i = clamp(Math.floor(x / W * 6), 0, 5); return Math.sin(x * .0061 + t * .72) * 7 + dip[i] * .7; };
-      for (const c of coins) { const it = item[c.coin], b = it.l.getBoundingClientRect(), x0 = b.left + b.width / 2; if (it.lx === undefined || Math.abs(it.sl - sea.scrollLeft) > .5) it.x.v += 0; it.sl = sea.scrollLeft; it.x.to = 0; if (it.home !== undefined && Math.abs(it.home - (x0 + sea.scrollLeft)) > 2) it.x.v += it.home - (x0 + sea.scrollLeft); it.home = x0 + sea.scrollLeft; it.x.step(dt); it.y.step(dt); const x = x0 + it.x.v, y = it.y.v + bob(x) * (it.y.v > 0 ? .5 : .75) + Math.sin(t * .9 + it.r) * 3; const under = it.y.v > 0; if (it.was !== null && it.was !== under) { splash(x, under ? 190 : -190); sound.pluck(.35); } it.was = under;
-        const vis = x > -90 && x < W + 90; c.visible = c.stem.visible = vis; const lw = under ? y + cr + 12 : port ? 62 : 84; it.low = lerp(it.low ?? lw, lw, .16); it.box.style.transform = `translate3d(${it.x.v.toFixed(1)}px,${(wl - sr.top + r.top + it.low).toFixed(1)}px,0)`; if (!vis) continue; if (c.flat) c.flat.style.transform = `translate3d(${it.x.v.toFixed(1)}px,${(wl - sr.top + r.top + y).toFixed(1)}px,0)`;
-        c.position.set(stage.x(x), stage.y(r.top + wl + y), 0); c.scale.setScalar(cr); c.rotation.set(-.12 + Math.sin(t * .7 + it.r) * .10, Math.sin(t * .5 + it.r * 2) * .34 + it.y.s * .003, clamp(it.x.s * -.0012, -.5, .5) + Math.sin(t * .6 + it.r) * .05); c.userData.u.uWet.value = lerp(c.userData.u.uWet.value, under ? .62 : 0, .12); c.userData.u.uTime.value = t; c.userData.u.uSeam.value.set(1, 0, 1e6);
-        const s = Math.max(0, Math.abs(y) - cr); c.stem.scale.set(1.4, s, 1); c.stem.position.set(stage.x(x), stage.y(r.top + wl + (under ? s / 2 : -s / 2)), -2); }
-      for (let i = drops.length; i--;) { const m = drops[i], p = m.p; p.vy += 560 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.y > wl + 8 && p.vy > 0) { root.remove(m); drops.splice(i, 1); continue; } m.position.set(stage.x(p.x), stage.y(r.top + p.y), 6); m.scale.setScalar(p.r); }
-    } });
-  if (!stage.ok) dress(el);
-  return { read, get days() { return days; }, splash };
+  // ---------- all twelve ----------
+  const pills = $('.pills', el); pills.innerHTML = IDS.map(id => `<button type="button" data-id="${id}"><i data-coin="${id}"></i><span>${COINS[id].name}</span><small>${id.toUpperCase()}</small><b></b></button>`).join(''); $$('button', pills).forEach(b => { b.onclick = () => want(b.dataset.id); b.setAttribute('aria-label', `Swap into ${COINS[b.dataset.id].name}`); });
+  const show = () => { cards.forEach(c => { const id = c.dataset.id, v = feed.change(id, 1), g = $('.chg', c); $('.px1', c).textContent = money(feed.price(id)); g.textContent = signed(v); g.className = 'chg ' + cls(v); }); $$('button', pills).forEach(b => { b.lastChild.textContent = money(feed.price(b.dataset.id)); }); if (shown) list(false); }; show(); let due = 0; feed.on(() => { const n = performance.now(); if (n < due) return; due = n + 1200; show(); });
+  addEventListener('resize', focus);
 }
