@@ -9,7 +9,7 @@ export function top(ctx) {
   const pill = $('.rate'), [i1, i2] = $$('i', pill), num = $('b', pill), cg = $('.cur.give'), ct = $('.cur.get'); let pair = ['btc', 'eth'];
   const say = () => { const [a, b] = pair; i1.dataset.coin = a; i2.dataset.coin = b; num.textContent = `1 ${a.toUpperCase()} = ${amount(feed.rate(a, b))} ${b.toUpperCase()}`; };
   ctx.onFan = (now, was) => { pair = now === was ? pair : [was, now]; say(); if (!calm) pill.animate([{ transform: 'scale(.94)' }, { transform: 'scale(1.03)' }, { transform: 'none' }], { duration: 420, easing: 'ease-out' }); }; say(); feed.on(say);
-  $$('.arr').forEach(b => b.onclick = () => { ctx.j?.step(+b.dataset.step); sound.tick(); });
+  $$('.dial .arr').forEach(b => b.onclick = () => { ctx.j?.step(+b.dataset.step); sound.tick(); });
   // two name tags, the way people point at things in a shared file
   const tags = (t, S, a, arc) => { const F = S.fan, port = S.port, R = F.h * arc, x = F.x - Math.sin(a) * R, y = F.y + (1 - Math.cos(a)) * R, on = clamp((S.intro - .8) * 5) , k = Math.abs(S.f - Math.round(S.f)); cg.style.opacity = ct.style.opacity = on; cg.style.transform = `translate(${x + (port ? F.w * .02 : -F.w * .12) + Math.sin(t * .9) * 7 + k * 26}px,${y + F.h * .10 + Math.cos(t * 1.1) * 6}px)`; ct.style.transform = `translate(${F.x + F.w * .20 + Math.cos(t * .8) * 7 + k * 40}px,${F.y + F.h * .16 + Math.sin(t * 1.2) * 6 - k * 20}px)`; };
 

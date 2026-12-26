@@ -26,7 +26,7 @@ export function markets(ctx) {
     $$('.moves li button', el).forEach((b, i) => { b.onclick = () => want(b.dataset.id); if (!calm && fresh) b.animate([{ opacity: 0, transform: `translateY(${i < u.length ? 40 : -40}px)` }, { opacity: 1, transform: 'none' }], { duration: 620, delay: (i % 6) * 55, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'backwards' }); setTimeout(() => b.style.setProperty('--w', b.dataset.w), 60 + (i % 6) * 70); });
   }
   tabs.forEach(b => b.onclick = () => { days = +b.dataset.d; tabs.forEach(q => q.setAttribute('aria-pressed', q === b)); list(true); sound.tick(); });
-  let shown = false; new IntersectionObserver((e, o) => { if (e.at(-1).isIntersecting) { o.disconnect(); shown = true; list(true); } }, { rootMargin: '0px 0px -12% 0px' }).observe($('.moves', el));
+  list(false); let shown = false; new IntersectionObserver((e, o) => { if (e.at(-1).isIntersecting) { o.disconnect(); shown = true; list(true); } }, { rootMargin: '0px 0px -12% 0px' }).observe($('.moves', el));
 
   // ---------- all twelve ----------
   const pills = $('.pills', el); pills.innerHTML = IDS.map(id => `<button type="button" data-id="${id}"><i data-coin="${id}"></i><span>${COINS[id].name}</span><small>${id.toUpperCase()}</small><b></b></button>`).join(''); $$('button', pills).forEach(b => { b.onclick = () => want(b.dataset.id); b.setAttribute('aria-label', `Swap into ${COINS[b.dataset.id].name}`); });

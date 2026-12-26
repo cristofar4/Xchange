@@ -22,12 +22,12 @@ export async function lavaCoin(a = 'btc', b = 'eth') {
       float back = on.z < 0. ? 1. : 0., sg = 1. - 2.*back, cut = dot(gl_FragCoord.xy, seam.xy) - seam.z, was = abs(back*two - step(0., cut)), id = mix(ia, ib, was), face = smoothstep(.5,.85,abs(on.z)); vec3 tint = mix(ca, cb, was); vec2 p = vec2(o.x*sg, o.y); float px = max(length(dFdx(o.xy)), length(dFdy(o.xy))), q = max(.006, px); if (face < .01) p = vec2(atan(o.y,o.x)*.8, o.z*1.2 + .3);
       vec2 g = face > .01 ? vec2(h(p + vec2(q,0.),id) - h(p - vec2(q,0.),id), h(p + vec2(0.,q),id) - h(p - vec2(0.,q),id))/(2.*q) : vec2(0.); vec3 N = normalize(mat3(modelMatrix)*normalize(on + vec3(-g.x*sg, -g.y, 0.)*face*1.1)), E = normalize(e), R = reflect(-E, N);
       vec3 k = ck(p, id); float r = length(p), d = cell(p, id), sym = smoothstep(-.002 - px*.5, .004 + px*.5, d)*face;
-      vec3 c = vec3(.020,.013,.034)*(.6 + .5*k.b);                                                                                                       // obsidian
+      vec3 c = vec3(.009,.006,.017)*(.5 + .7*k.b);                                                                                                       // obsidian
       float f = pow(1. - max(dot(N,E),0.), 3.); vec3 A = normalize(vec3(-.92,.18,.34)), B = normalize(vec3(.92,.12,.38)), T = normalize(vec3(.1,.86,.5));   // pink from the left, violet from the right, white from above
-      c += vec3(1.,.20,.62)*(pow(max(dot(R,A),0.),7.)*.75 + max(dot(N,A),0.)*.05) + vec3(.40,.30,1.)*(pow(max(dot(R,B),0.),7.)*.95 + max(dot(N,B),0.)*.06) + vec3(.92,.86,1.)*pow(max(dot(R,T),0.),16.)*.7 + vec3(.55,.25,1.)*f*.35;
+      c += vec3(1.,.20,.62)*(pow(max(dot(R,A),0.),7.)*.48 + max(dot(N,A),0.)*.018) + vec3(.40,.30,1.)*(pow(max(dot(R,B),0.),7.)*.62 + max(dot(N,B),0.)*.022) + vec3(.92,.86,1.)*pow(max(dot(R,T),0.),16.)*.55 + vec3(.55,.25,1.)*f*.35;
       float beat = .82 + .18*sin(t*1.6 + k.b*9. + r*4.), w = .30 + .55*heat, c1 = 1. - smoothstep(0., w, k.r), c2 = (1. - smoothstep(0., w*1.3, k.g))*.6, ring = face*(1. - smoothstep(.006,.014 + px, abs(r - .925)));
       float hot = max(c1, c2)*(1. - sym*.75)*mix(.75,1.,face); vec3 L = tint*tint*1.05;
-      c += (L*hot*1.9 + vec3(1.,.92,.96)*pow(hot, 3.)*1.5)*beat*(1. + heat*1.3)*lit; c += L*exp(-k.r*3.2)*.30*(1. + 2.*heat)*lit; c = mix(c, c*.35 + L*(1.15 + .45*(o.y + .4)) + .22*pow(max(dot(R,T),0.),5.), sym); c += L*ring*1.4 + L*exp(-abs(d)*26.)*.42*face*(1. - sym);
+      c += (L*hot*1.9 + vec3(1.,.92,.96)*pow(hot, 3.)*1.5)*beat*(1. + heat*1.3)*lit; c += L*exp(-k.r*3.6)*.17*(1. + 2.*heat)*lit; c = mix(c, c*.35 + L*(1.15 + .45*(o.y + .4)) + .22*pow(max(dot(R,T),0.),5.), sym); c += L*ring*1.4 + L*exp(-abs(d)*26.)*.42*face*(1. - sym);
       c = mix(c, L*1.6 + vec3(.95,.80,.9)*(.55 + .45*k.b), smoothstep(.55, 1.25, heat*(.75 + .5*k.b))*.85);                                                   // white hot
       c += vec3(1.,.95,1.)*(exp(-abs(cut)*.16)*1.5 + exp(-abs(cut)*.035)*.28); c = c*(1. + c*.12)/(1. + c*.72); gl_FragColor = vec4(pow(c, vec3(.4545)), show); }` });
   const o = new THREE.Mesh(geo, m); o.frustumCulled = false; o.userData.u = u;

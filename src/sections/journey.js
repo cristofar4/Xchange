@@ -28,6 +28,8 @@ export async function journey(ctx) {
   const sky = horizon(), ground = floor(), wave = dots(touch ? 70 : 110, 30); scene.add(sky, ground, wave); const man = ok ? await figure() : new THREE.Group(); scene.add(man);
   const TL = new THREE.TextureLoader(), hands = []; if (ok) for (const [f, d] of [['give', 1], ['get', -1]]) { const t = await TL.loadAsync(`./img/hand-${f}.webp`); t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; const h = hand(t); h.userData.u.dir.value = d; h.userData.ratio = t.image.width / t.image.height; h.renderOrder = 60; scene.add(h); hands.push(h); }
 
+  // without WebGL the arc is five pictures, and the ring and the doors are stills of themselves
+  const flat = ok ? null : (() => { const b = document.createElement('div'); b.className = 'flatfan'; b.innerHTML = [-2, -1, 0, 1, 2].map(i => `<img style="--i:${i}" width="512" height="512" alt="">`).join(''); ui.fan.prepend(b); return [...b.children]; })();
   const coin = ok ? await lavaCoin('btc', 'eth') : null, glow = halo(), fire = embers(touch ? 36 : 70); if (coin) { glow.renderOrder = 56; coin.renderOrder = 62; fire.renderOrder = 64; scene.add(glow, coin, fire); }
   const S = { p: 0, f: 0, ft: 0, idle: 0, spin: 0, vs: 0, mx: 0, my: 0, tx: 0, ty: 0, W: 1, H: 1, fan: null, door: null, flip: [0, 0], turn: 0, spun: 0, heat: 0, reach: 0, give: 'btc', get: 'eth', intro: calm ? 1 : 0 };
   const K0 = { p: V(0, 3, 14), t: V(0, 3, 0), f: 40 }, cam = { p: V(0, 0, 0), t: V(0, 0, 0), f: 40 };
@@ -59,9 +61,9 @@ export async function journey(ctx) {
 
   function update(t, dt, r) {
     const raw = clamp(-r.top / S.H, 0, P.end + 1), p = S.p = calm ? raw < 1 ? 0 : raw < 3.2 ? P.ring : P.swap : raw, e1 = clamp((p - .1) / 1.35), e2 = clamp((p - 2.75) / 1.45), W = S.W, H = S.H; S.mx = damp(S.mx, S.tx, 5, dt); S.my = damp(S.my, S.ty, 5, dt);
-    if (S.intro < 1) S.intro = Math.min(1, S.intro + dt / 1.7);
+    if (S.intro < 1 && ctx.opened) S.intro = Math.min(1, S.intro + dt / 1.7);
     // the arc turns by itself, one coin at a time, until somebody takes hold of it
-    if (!S.hold && e1 < .02 && S.intro >= 1) { S.idle += dt; if (S.idle > 3.4 && !calm) { S.idle = 0; S.ft = Math.round(S.ft) + 1; } } S.f = S.hold ? S.f : damp(S.f, S.ft, 5.2, dt); if (e1 < .3) ctx.tags?.(t, S, STEP(), ARC()); const now = mod(Math.round(S.f), 12); if (now !== S.now) { const was = S.now; S.now = now; ctx.onFan?.(IDS[now], IDS[was ?? mod(now - 1, 12)]); }
+    if (!S.hold && e1 < .02 && S.intro >= 1) { S.idle += dt; if (S.idle > 3.4 && !calm) { S.idle = 0; S.ft = Math.round(S.ft) + 1; } } S.f = S.hold ? S.f : damp(S.f, S.ft, 5.2, dt); if (e1 < .3) ctx.tags?.(t, S, STEP(), ARC()); const now = mod(Math.round(S.f), 12); if (now !== S.now) { const was = S.now; S.now = now; flat?.forEach((e, i) => { e.src = `./art/s/${IDS[mod(now + i - 2, 12)]}.webp`; }); ctx.onFan?.(IDS[now], IDS[was ?? mod(now - 1, 12)]); }
     S.vs = damp(S.vs, calm ? 0 : .045, 1.6, dt); S.spin += S.vs * dt + (p - (S.lp ?? p)) * .5; S.lp = p;
     const k1 = io(clamp(e1)), k2 = e2;
     if (e2 <= 0) { shot(K0, S.K1, io(clamp(e1 * 1.06))); const w = Math.sin(e1 * Math.PI); cam.p.y += w * 1.2; } else { const a = clamp(k2 / .55), b = clamp((k2 - .45) / .55); shot(S.K1, S.K2, io(a)); const c = { p: cam.p.clone(), t: cam.t.clone(), f: cam.f }; shot(c, S.K3, io(b)); }
@@ -72,12 +74,12 @@ export async function journey(ctx) {
         if (c.i !== undefined) g = blend(fanAt(c, A), ringAt(c, B, 0), tt, .9); else { g = ringAt(c, A, 0); const m = 1 - out(clamp((e1 * 1.5 - .45 - c.late * .4) / .75)); g.pos.multiplyScalar(1 + m * .9); g.pos.y += m * 2.2; g.show *= 1 - m; } }
       else if (c.side) { const tt = io(clamp(k2 * 1.35 - .18 - c.n * .055)); g = blend(ringAt(c, A, 0), doorAt(c, B), tt, .35); }
       else { g = ringAt(c, A, away); g.show *= g.show; }
-      if (!(c.i !== undefined && e2 <= 0)) g.show *= ss(.9, 2.6, g.pos.distanceTo(cam.p)); const m = c.m, u = c.u; m.visible = g.show > .004; if (!m.visible) { c.r.visible = false; continue; }
+      if (!(c.i !== undefined && e2 <= 0)) g.show *= ss(1.5, 3.3, g.pos.distanceTo(cam.p)); const m = c.m, u = c.u; m.visible = g.show > .004; if (!m.visible) { c.r.visible = false; continue; }
       m.position.copy(g.pos); m.quaternion.copy(g.q); u.size.value.set(g.w, g.h); u.bend.value = g.bend; u.show.value = g.show; u.hot.value = g.hot; u.dim.value = g.dim; u.blur.value = g.blur; u.rad.value = Math.min(g.rad, g.h * .49); u.pad.value = g.hot > .01 ? g.h * .34 : 0; u.line.value = lerp(.0045, .0125, g.hot) * g.h; if (c.kind !== 'b' && c.kind !== 'n') u.words.value = g.words; u.t.value = t; m.renderOrder = g.z;
       const fl = ground.userData.u.e.value; c.r.visible = ok && fl > .02 && c.k < 2; if (c.r.visible) { m.updateMatrix(); c.r.matrix.multiplyMatrices(flipM, m.matrix); c.ru.mir.value = .34 * fl * (c.k ? .6 : 1) * (1 - k2); }
     }
     const fl = ss(.3, .9, e1) * (1 - ss(.55, .95, k2)), G = ground.userData.u; G.e.value = fl; G.t.value = t; ground.visible = fl > .01; const mu = man.userData.u; if (mu) { mu.e.value = fl * ss(1.5, 2.6, cam.p.distanceTo(v2.set(0, 1.4, 0))); mu.t.value = t; man.visible = mu.e.value > .01; }
-    const s = sky.userData.u; s.t.value = t; s.e.value = 1 - ss(.34, .86, e1); s.up.value = ss(0, .62, e1) * 1.15; sky.visible = s.e.value > .005; s.m.value.set(.5 + S.mx * .5, .5 - S.my * .5);
+    const s = sky.userData.u; s.t.value = t; s.e.value = 1 - ss(.30, .80, e1); s.up.value = ss(0, .62, e1) * 1.15; sky.visible = s.e.value > .005; s.m.value.set(.5 + S.mx * .5, .5 - S.my * .5);
     const w = wave.userData.u; w.e.value = ss(.7, 1, k2) * .9; w.t.value = t; wave.visible = w.e.value > .01; if (wave.visible) { const D = 4.2, sc = 2 * D * Math.tan(S.K3.f * D2R / 2) / H; wave.position.set(0, S.K3.p.y - H * .40 * sc, S.K3.p.z - D); w.wide.value = W * sc * .8; }
     reach(t, dt, k2);
     // the words that lie over the picture
