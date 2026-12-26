@@ -1,6 +1,6 @@
 # Xchange
 
-A one-page site for a crypto exchange, and a 46-second film to go with it. The idea is in the headline: *This for that.* A line of light runs through everything, and whatever crosses it comes out as something else.
+A one-page site for a crypto exchange, and a video edit to go with it. The idea is in the headline: *Swap this coin for that one.* Everything on the page swaps, hangs on a hook, or cracks open to show what glows inside.
 
 ```sh
 npm install
@@ -15,17 +15,20 @@ To put it online, import this repository at vercel.com. Vercel detects Vite, so 
 
 | Section | What happens |
 | --- | --- |
-| Navbar | It is a price chart, and the visitor is the market. Every section is a candle that grows while you read it: read and it climbs, rush and it falls. The lit candle is where you are. Click any candle to go there. |
-| Swap | A phone in two hands, inside a ring of light, with seven coins going round it. Every coin that crosses the light comes out as another. |
-| How it works | The phone film, four steps on one slab, each step lit while it happens. Click a step to jump to it. |
-| Markets | Coins that went up fly over the sea, coins that went down are under it. Switch between 24 hours, 7 and 30 days. |
-| Limits | A sloth hangs from the price you name. Drag the price tag. |
-| Safety | Someone is behind the glass sending four classic scam messages. Wipe each one to read the truth. |
-| Uses | What small amounts of crypto buy, pinned to a board, at live rates. |
-| Fees | A magnifying glass over a coin. The fee is cut to scale in the coin, so you have to look for it. |
-| Start | The moon crosses the sun as you scroll, and the sign-up form appears in the dark. Below it is the chart the visitor drew by scrolling, to save as a picture. |
+| Way in | A crack runs across the dark while the page loads, then the dark breaks open. |
+| Navbar | A coin hangs on a hook under the bar. It runs along the wire as you scroll, swings with your speed, becomes the coin of the section you are in, and pulls itself up when it would cover a heading. Give it a tug and the page moves. |
+| Opening | One long shot. Twelve coin worlds in an arc, then the camera pulls back and they become a ring of screens round one person, then two hands reach out of two doors and swap a coin. The swap form there works. |
+| How it works | The phone video beside a slab with four steps. Each step lights up while it happens. Press one to jump to it. |
+| Coins | A reel of the twelve coins with prices, what went up and down over 24 hours, 7 or 30 days, and a button for every coin. |
+| Limit orders | Name a price by dragging a coin on its hook, then press "Move the market" and watch the price come to it. |
+| Characters | Twelve coins, twelve personalities. Tap one to meet it. |
+| Safety | Six scam messages in windows. Close them all. |
+| Sign-in | Face, finger, PIN. |
+| Reasons | Four numbers, a fee slider and a clock that is always open. |
+| Uses | Polaroids that turn crypto into a thing at today's price, and three rows of photos. |
+| Join | Two hands reach for the sun. The sign-up form is inside it. |
 
-Visitors who ask their device for less motion get still versions. A device without WebGL gets the same page with pictures of the coins (`public/img/flat/`) instead of 3D. Everything works with a keyboard.
+Visitors who ask their device for less motion get still versions. A device without WebGL gets the same page with pictures instead of 3D. Everything works with a keyboard.
 
 ## Change things
 
@@ -34,35 +37,30 @@ Visitors who ask their device for less motion get still versions. A device witho
 | Name, fee, sign-up address, footer links | `site.config.js` |
 | Words | `index.html` |
 | Colours and type | the top of `src/style.css` |
-| Coins | `COINS` in `src/gl/coin.js` |
-| Pictures | `public/img/` |
-| The phone film | `public/media/how.*`, made by `film/how.html` |
+| Coins, their colours and their one-line stories | `src/coins.js` |
+| Scam messages, polaroids | `src/sections/safe.js`, `src/sections/uses.js` |
+| Pictures | `public/art`, `public/cast`, `public/coins`, `public/img`, `public/photos` |
+| The phone video | `public/media/how.*`, made by `film/how.html` |
 
 Prices come from Binance's public feed, then Coinbase, then a daily currency file. If none of them answers, the page shows the last saved prices and says which day they are from.
 
 ## Before launch
 
-1. **Fee.** The page says 0.1%. Put the real number in `site.config.js`; the words, the cut in the coin and the calculator follow it. The film has 0.1% in the picture.
+1. **Fee.** The page says 0.1%. Put the real number in `site.config.js`; the words and the slider follow it. The phone video and the film show 0.1% in the picture.
 2. **Sign-up.** `signupEndpoint` is empty, so the form tells people sign-ups are not open yet and sends nothing. Give it an address that accepts `{ "email": "..." }`.
-3. **Promises.** The page says: twelve coins, limit orders that cost nothing if they never fill, the number shown is the number you receive, and that you never ask for a code. Make sure all of it is true of your product.
+3. **Promises.** The page says: twelve coins, any coin into any other, limit orders, the number shown is the number you receive, sign-in with a face, finger or PIN and no password, open all day every day, and that you never ask for a code. Make sure all of it is true of your product.
 4. **Law.** Add the licence and risk text your countries ask for. The footer has a general warning only.
 5. **Links.** Footer links appear once they have an address in `site.config.js`.
-6. **Polaroid prices** (lunch, pepper, data, a jumper) are rough guesses in dollars. They are `data-usd` in `index.html`.
+6. **Polaroid prices** are rough guesses in dollars. They are in `src/sections/uses.js`.
 
-## How the unusual parts work
+## Where the unusual parts are
 
-- `src/nav.js` turns reading time and scroll speed into candles. The same numbers draw the chart at the bottom of the page.
-- `src/gl/stage.js` draws every section on one WebGL canvas and clips each to its slanted edge.
-- `src/gl/coin.js` is one coin shader for all twelve coins. A coin can be two coins at once, split along any line, which is how the swaps work.
-- `src/gl/phone.js` relights the photo of the hands from two sides and bends the thumb. `src/gl/appscreen.js` draws the app on its screen.
-- `src/gl/sea.js`, `glass.js` and `eclipse.js` are the water, the frosted glass and the sun. The film uses the same three.
+- `src/nav.js` is the wire, the hook and the coin that hangs from it.
+- `src/sections/journey.js` is the opening shot. One number, how far you have scrolled, drives the camera, the cards and the light.
+- `src/gl/world.js` is the purple light and the squares it breaks into. `src/gl/lavacoin.js` is the cracked coin with light inside.
+- `src/sections/limit.js` is the hooks and the price line.
+- `src/lib/crack.js` draws the cracks between sections, and `src/lib/type.js` throws the headings in letter by letter.
 
-## The film
+`npm run dev` and open `/?nogl` to see the page as a device without 3D does.
 
-`film/xchange-film.mp4` is 1920 x 1080, 30 frames a second, with sound. It is made from the same coins, phone and light as the page:
-
-- `film/edit.js` is the cut: what comes when. Each scene is a file in `film/shots/`.
-- `film/snd/score.py` writes the music and every sound effect from scratch, timed to the same clock.
-- `film/shoot.mjs` renders frame by frame, with several exposures per frame for real motion blur.
-
-To render it again: `npm run dev -- --port 5199`, then `bash film/render.sh`. It needs [Playwright](https://playwright.dev), ffmpeg, and Python with numpy, scipy, numba and soundfile.
+The 3D art was made in Blender from the scripts in `art/`.

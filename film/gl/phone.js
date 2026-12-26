@@ -6,7 +6,7 @@ import * as THREE from 'three';
 export const PLATE = { w: 1000, h: 1128, top: 372, cx: 603.6, cy: 580.5, pw: 304, ph: 628, r: 43, lean: -.0118 };
 const L = new THREE.TextureLoader();
 
-export async function makeHands(src = './img/hands-phone.webp') {
+export async function makeHands(src = '/film/img/hands-phone.webp') {
   const t = await L.loadAsync(src); t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4;
   const C = c => ({ value: new THREE.Color(c) }), V = (...a) => ({ value: new THREE.Vector3(...a) });
   const u = { t: { value: t }, warm: C('#ff3486'), cool: C('#6f3dff'), kw: { value: 1 }, kc: { value: 1 }, amb: { value: .5 }, lp: V(0, 0, 200), lc: C('#ffffff'), li: { value: 0 }, lr: { value: 260 }, sh: { value: new THREE.Vector4(0, 0, 90, 0) }, sh2: { value: new THREE.Vector4(0, 0, 90, 0) }, fade: { value: 0 }, th: { value: new THREE.Vector2() }, bone: { value: new THREE.Vector2() }, scr: { value: 1 } };
