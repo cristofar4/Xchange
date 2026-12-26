@@ -3,133 +3,143 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Xchange: this for that</title>
-<meta name="description" content="Xchange turns the crypto you have into the crypto you want. Pick two coins, read one number, slide it across the line.">
-<meta name="theme-color" content="#05060c">
+<title>Xchange: swap this coin for that one</title>
+<meta name="description" content="Xchange turns the crypto you have into the crypto you want. Pick two coins, read one number, done.">
+<meta name="theme-color" content="#07040f">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-<link rel="preload" href="./fonts/science-gothic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="./fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/kanit-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./fonts/playfair-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/src/style.css">
+<link rel="stylesheet" href="/src/sections.css">
 </head>
 <body>
 <a class="skip" href="#how">Skip to content</a>
-
-<header class="nav" data-logo="light" data-tag="light">
-  <a class="logo" href="#swap" aria-label="Xchange, back to the top"><svg viewBox="0 0 31 27" fill="none" aria-hidden="true"><path d="M3 24.6 28 2.4"/><path d="M3 2.4 28 24.6"/></svg><span aria-hidden="true">change</span></a>
-  <nav class="chart" aria-label="Sections">
-    <canvas aria-hidden="true"></canvas>
-    <ul></ul>
-    <span class="here" aria-hidden="true"></span>
-    <span class="cross" aria-hidden="true"></span>
-    <span class="last" aria-hidden="true"><b>100.00</b><em>You are the market. Read and it climbs, rush and it falls.</em></span>
-  </nav>
-  <button class="snd" type="button" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.2L12 18.4V5.6L7.2 9.5z" fill="currentColor"/><path class="w" d="M15.4 9.2a4 4 0 0 1 0 5.6M18 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="x" d="m16 9.8 4.4 4.4M20.4 9.8 16 14.2"/></svg></button>
-  <a class="open" href="#start">Open account</a>
-</header>
-
 <canvas id="gl" aria-hidden="true"></canvas><div class="glbox"></div>
 
+<header class="nav">
+  <svg class="bar" aria-hidden="true"><defs><linearGradient id="w" x1="0" x2="1"><stop offset="0" stop-color="#8b3dff" stop-opacity=".25"/><stop offset=".5" stop-color="#d9b8ff"/><stop offset="1" stop-color="#8b3dff" stop-opacity=".25"/></linearGradient></defs><path class="skin"/><path class="wire"/></svg>
+  <div class="row">
+    <a class="logo" href="#top" aria-label="Xchange, back to the top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 9h13.5L12 3.5M28 23H14.500L20 28.500" /><path class="x" d="M4 23 28 9"/></svg><span>Xchange</span></a>
+    <nav class="links" aria-label="Sections"><a href="#how">How it works</a><a href="#markets">Coins</a><a href="#limit">Limit orders</a><a href="#safe">Safety</a><a href="#why">Fees</a><a href="#uses">Uses</a></nav>
+    <a class="btn sm" href="#join"><span>Open an account</span></a>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="curtain">Menu</button>
+  </div>
+  <div class="curtain" id="curtain"><ul><li><a href="#how">How it works</a></li><li><a href="#markets">Coins</a></li><li><a href="#limit">Limit orders</a></li><li><a href="#safe">Safety</a></li><li><a href="#why">Fees</a></li><li><a href="#uses">Uses</a></li></ul><a class="btn" href="#join"><span>Open an account</span></a></div>
+  <div class="bob" aria-hidden="true"><i class="hook"></i><i class="face" data-coin="btc"></i></div>
+</header>
+
 <main>
-<section class="hero" id="swap" data-candle="Swap" data-ink="light">
-  <div class="bg"><div class="hero-light"></div></div>
-  <div class="hero-pin hero-back"><h1 class="hero-type"><span class="w-this">This</span> <span class="sr">for</span> <span class="w-that">that.</span></h1></div>
-  <div class="hero-pin hero-front"><div class="hero-ui">
-    <div class="hero-copy">
-      <strong class="w-that near" aria-hidden="true">that.</strong>
-      <p>Xchange turns the crypto you have into the crypto you want. <span>Pick two coins, slide, done.</span></p>
-      <div class="hero-act"><a class="btn" href="#start"><span>Open an account</span></a><a class="btn glass" href="#how"><span>See how it works</span></a></div>
+<section class="journey" id="top" data-coin-nav="btc">
+  <div class="pin">
+    <div class="hero">
+      <p class="tag">Twelve coins, any direction</p>
+      <h1><span class="this">Swap this coin</span> <em>for that one.</em></h1>
+      <p class="lead">Xchange turns the crypto you have into the crypto you want. Pick two coins, read one number, done.</p>
+      <div class="acts"><a class="btn" href="#join"><span>Open an account</span></a><a class="btn line" href="#how"><span>How it works</span><i class="play"></i></a></div>
+      <div class="fan" role="group" aria-label="Twelve coins, one at a time"><span class="spot"></span></div>
+      <div class="dial"><button type="button" class="arr" data-step="-1" aria-label="Previous coin"></button><p class="rate" aria-live="off"><i data-coin="btc"></i><b></b><i data-coin="eth"></i></p><button type="button" class="arr" data-step="1" aria-label="Next coin"></button></div>
+      <span class="cur give" aria-hidden="true"><i></i><b>You give</b></span><span class="cur get" aria-hidden="true"><i></i><b>You get</b></span>
+      <span class="sparkle s1" aria-hidden="true"></span><span class="sparkle s2" aria-hidden="true"></span><span class="sparkle s3" aria-hidden="true"></span><span class="sparkle s4" aria-hidden="true"></span>
     </div>
-    <p class="rate"><b></b><span></span></p>
-  </div></div>
-</section>
-<section class="cut how" id="how" data-candle="How it works" data-ink="light">
-  <div class="bg"></div>
-  <div class="how-in fg">
-    <h2>Four taps. <span>That’s all of it.</span></h2>
-    <div class="film"><video muted playsinline loop preload="none" poster="./media/how.webp" data-webm="./media/how.webm" data-mp4="./media/how.mp4" aria-label="Two hands hold a phone. A Bitcoin is picked, then Ether, one number appears, and a thumb slides the swap through."></video><button class="pp" type="button" aria-label="Pause the film"><i></i><i></i></button></div>
-    <ol class="slab" data-end="16">
-      <li data-t="0"><button type="button"><b>1</b><span><strong>Pick what you’re giving</strong><em>Any coin in your wallet. You’ll see what it’s worth right now.</em></span></button></li>
-      <li data-t="4"><button type="button"><b>2</b><span><strong>Pick what you want back</strong><em>Twelve coins, no tabs, no trading pairs to decode.</em></span></button></li>
-      <li data-t="8"><button type="button"><b>3</b><span><strong>Read one number</strong><em>What you get, after the fee. That’s the number you’ll receive.</em></span></button></li>
-      <li data-t="12"><button type="button"><b>4</b><span><strong>Slide it across</strong><em>The swap happens when you let go. Change your mind any time before that.</em></span></button></li>
-    </ol>
-  </div>
-</section>
-
-<section class="cut markets" id="markets" data-candle="Markets" data-ink="light">
-  <div class="bg"></div>
-  <h2>Who’s above water?</h2>
-  <div class="sea fg" tabindex="0" role="region" aria-label="How twelve coins have moved, best first"><ul></ul></div>
-  <div class="m-bar fg"><p><span class="count" aria-live="polite"></span> <span class="as-of"></span></p><div class="days" role="group" aria-label="Period"><button type="button" aria-pressed="true" data-d="1">24 hours</button><button type="button" aria-pressed="false" data-d="7">7 days</button><button type="button" aria-pressed="false" data-d="30">30 days</button></div></div>
-</section>
-
-<section class="cut limits" id="limits" data-candle="Limits" data-ink="light">
-  <div class="bg"><i class="beam"></i></div>
-  <svg class="rope" aria-hidden="true"><defs><path id="rope1"/><path id="rope2"/><linearGradient id="hist" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="deep" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#7fa0ff" stop-opacity=".34"/><stop offset="1" stop-color="#7fa0ff" stop-opacity="0"/></linearGradient></defs><path class="area"/><path class="hist"/><path class="now"/><circle class="dot" r="5"/><g class="words"><text class="l0"><textPath href="#rope2"></textPath></text><text class="l1"><textPath href="#rope1"></textPath></text></g><g class="string"><path/><path/><path/></g></svg>
-  <div class="sloth"><img src="./img/sloth.webp" width="1300" height="1600" alt="A sloth hanging upside down from the price line, looking straight at you" loading="lazy" draggable="false"><i></i><i></i></div>
-  <div class="tagline fg"><button class="grab" type="button" role="slider" aria-label="Your price" aria-orientation="vertical"><b></b><span></span></button></div>
-  <p class="nowtag fg"></p>
-  <div class="lim-copy fg">
-    <h2><span class="sr">Name your price.</span> <span class="then" aria-label="Then do nothing."></span></h2>
-    <p>Set the price you’d be happy with and close the app. If the market gets there, Xchange swaps for you. If it never does, nothing happens and it costs nothing.</p>
-    <div class="pick" role="group" aria-label="Coin"><button type="button" aria-pressed="true" data-id="btc"><i data-coin="btc"></i>BTC</button><button type="button" aria-pressed="false" data-id="eth"><i data-coin="eth"></i>ETH</button><button type="button" aria-pressed="false" data-id="sol"><i data-coin="sol"></i>SOL</button></div>
-  </div>
-</section>
-
-<section class="cut safety" id="safety" data-candle="Safety" data-ink="light">
-  <div class="bg"></div>
-  <div class="safe-in fg">
-    <h2>Scammers stay on the other side of the glass.</h2>
-    <ul class="wins">
-      <li><button type="button" aria-pressed="false"><span class="lie"><i>Xchange Suport</i>Hi, this is Xchange Support. Send me the code you just got.</span><span class="truth"><i>What we say</i>We never ask for a code. Nobody who does is us.</span></button></li>
-      <li><button type="button" aria-pressed="false"><span class="lie"><i>Security Alert!!</i>Your account is locked. Enter your 12 words to open it.</span><span class="truth"><i>What we say</i>Your recovery words open your wallet. Type them into nothing.</span></button></li>
-      <li><button type="button" aria-pressed="false"><span class="lie"><i>Official Giveaway (real)</i>Send 0.1 BTC, get 0.2 back today.</span><span class="truth"><i>What we say</i>Nobody doubles crypto. The first half is the whole trick.</span></button></li>
-      <li><button type="button" aria-pressed="false"><span class="lie"><i>Unknown number</i>Hey, it’s me, new number. Can you send USDT quickly?</span><span class="truth"><i>What we say</i>Call the old number first. Crypto can’t be pulled back.</span></button></li>
-    </ul>
-  </div>
-</section>
-
-<section class="cut uses" id="uses" data-candle="Uses" data-ink="dark">
-  <div class="bg"></div>
-  <div class="uses-in fg">
-    <h2>Crypto is only useful when it turns into something.</h2>
-    <div class="board">
-      <figure class="pola" data-usd="3" data-id="btc" style="--x:3%;--y:8%;--r:-5deg"><img src="./img/p-stall.webp" width="900" height="918" alt="Plantain roasting at a roadside stall, with groundnuts in bottles" loading="lazy" draggable="false"><figcaption><b></b><span>boli and groundnuts for two</span></figcaption></figure>
-      <figure class="pola" data-usd="6" data-id="sol" style="--x:27%;--y:30%;--r:3.5deg"><img src="./img/p-market.webp" width="900" height="918" alt="Baskets piled with red peppers and tomatoes at a market" loading="lazy" draggable="false"><figcaption><b></b><span>a week of pepper</span></figcaption></figure>
-      <figure class="pola" data-usd="2" data-id="doge" style="--x:51%;--y:5%;--r:-2.5deg"><img src="./img/p-friends.webp" width="900" height="918" alt="Four friends laughing at something on a phone" loading="lazy" draggable="false"><figcaption><b></b><span>data for the group chat</span></figcaption></figure>
-      <figure class="pola" data-usd="35" data-id="eth" style="--x:75%;--y:27%;--r:5deg"><img src="./img/p-selfie.webp" width="900" height="918" alt="A selfie in an orange jumper in front of a painted wall" loading="lazy" draggable="false"><figcaption><b></b><span>that orange jumper</span></figcaption></figure>
-      <svg class="arrows" aria-hidden="true" viewBox="0 0 1000 560" preserveAspectRatio="none"></svg>
+    <div class="ring">
+      <h2><span class="n">132</span><span class="t">ways to swap<br>twelve coins</span></h2>
+      <p class="live"><i></i><span></span></p>
     </div>
-    <p class="note">The prices are rough guesses. The exchange rates are real.</p>
+    <div class="deal" id="swap">
+      <div class="doorway" aria-hidden="true"></div>
+      <h2>One hand gives. <em>The other gets.</em></h2>
+      <form class="swapper" autocomplete="off">
+        <div class="side give"><label for="amt">You give</label><input id="amt" name="amount" inputmode="decimal" value="0.5" aria-describedby="dealrate"><span class="pick"><i data-coin="btc"></i><select id="give" aria-label="Coin you give"></select></span></div>
+        <button type="button" class="turn" aria-label="Swap the two coins round"></button>
+        <div class="side get"><span class="lab" id="getlab">You get</span><output id="got" for="amt give get" aria-labelledby="getlab"></output><span class="pick"><i data-coin="eth"></i><select id="get" aria-label="Coin you get"></select></span></div>
+        <a class="btn" href="#join"><span>Swap it</span></a>
+      </form>
+      <p class="note" id="dealrate"></p>
+    </div>
+  </div>
+</section>
+<section class="how sheet" id="how" data-coin-nav="eth">
+  <div class="beams" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <header class="top"><h2>Four taps. <em>That’s all of it.</em></h2><p>Here’s a whole swap, start to finish. Press a step to jump to it.</p></header>
+  <div class="bench">
+    <figure class="film"><video muted loop playsinline preload="none" poster="./media/how.webp" aria-label="Two hands holding a phone: picking Bitcoin, picking Ether, reading the amount, sliding to swap"></video></figure>
+    <div class="slabwrap"><div class="slab"><p>New swap</p><ol><li><button type="button" class="tile"><small>Step 1</small><b>Pick what you give</b><span>Say, half a bitcoin.</span></button><svg class="swoop" viewBox="0 0 240 150" aria-hidden="true"><circle cx="14" cy="112" r="11"/><path d="M14 112c86 44 196 14 204-84"/><path d="m200 44 18-24 14 27"/></svg></li><li><button type="button" class="tile"><small>Step 2</small><b>Pick what you get</b><span>Any of the other eleven.</span></button><svg class="swoop" viewBox="0 0 240 150" aria-hidden="true"><circle cx="14" cy="112" r="11"/><path d="M14 112c86 44 196 14 204-84"/><path d="m200 44 18-24 14 27"/></svg></li><li><button type="button" class="tile"><small>Step 3</small><b>Read one number</b><span>What you see is what lands.</span></button><svg class="swoop" viewBox="0 0 240 150" aria-hidden="true"><circle cx="14" cy="112" r="11"/><path d="M14 112c86 44 196 14 204-84"/><path d="m200 44 18-24 14 27"/></svg></li><li><button type="button" class="tile"><small>Step 4</small><b>Slide to swap</b><span>Done before you’ve let go.</span></button><svg class="swoop" viewBox="0 0 240 150" aria-hidden="true"><circle cx="14" cy="112" r="11"/><path d="M14 112c86 44 196 14 204-84"/><path d="m200 44 18-24 14 27"/></svg></li></ol></div></div>
+    <span class="iso i1" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="m13 25 8 8 15-17"/></svg></span><span class="iso i2" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M15 17h20l-6-6M33 31H13l6 6"/></svg></span><span class="iso i3" aria-hidden="true"><b>0.1%</b></span>
   </div>
 </section>
 
-<section class="cut fees" id="fees" data-candle="Fees" data-ink="light">
-  <div class="bg"></div>
-  <div class="fees-in fg">
-    <h2>Find our fee.</h2>
-    <p class="fee-lead"></p>
-    <div class="coin-spot"><p class="found" aria-live="polite"></p></div>
-    <div class="calc"><label for="sum">Swap</label><output class="sum" for="sum"></output><span class="keep"></span><input id="sum" type="range" min="0" max="90" value="30" step="1"></div>
+<section class="markets sheet" id="markets" data-coin-nav="sol">
+  <header class="top"><h2>Explore <em>the twelve</em></h2><div class="step"><button type="button" class="arr" data-reel="-1" aria-label="Back"></button><button type="button" class="arr" data-reel="1" aria-label="Forward"></button></div></header>
+  <div class="reel" role="list" aria-label="The twelve coins and their prices"></div>
+  <div class="moves">
+    <div class="line1"><h3>Going <em>up</em></h3><small>/ what climbed<br>while you were busy</small></div>
+    <ol class="ups"></ol>
+    <div class="line2"><div class="when" role="group" aria-label="Over what time"><button type="button" data-d="1" aria-pressed="true">/24 hours</button><button type="button" data-d="7" aria-pressed="false">/7 days</button><button type="button" data-d="30" aria-pressed="false">/30 days</button></div><h3>Going <em>down</em></h3></div>
+    <ol class="downs"></ol>
   </div>
+  <div class="all"><h3>Or go straight <em>to a coin</em></h3><div class="pills"></div></div>
+</section>
+
+<section class="limit" id="limit" data-coin-nav="doge">
+  <div class="pin">
+    <div class="grab" aria-hidden="true"><span>Drag me</span></div>
+    <p class="mark"><b></b><span></span></p>
+    <div class="say"><h2>Relax. We’ll handle <em>the waiting.</em></h2>
+    <p class="order" aria-live="polite"></p>
+    <div class="acts"><button type="button" class="btn white" id="tide"><span>Move the market</span></button><label class="hang"><span class="sr">Your price, from ten percent under to ten percent over today’s</span><input type="range" min="-10" max="10" step="0.5" value="6"></label></div></div>
+  </div>
+</section>
+
+<section class="cast sheet" id="cast" data-coin-nav="usdt">
+  <div class="cols"></div>
+  <div class="copy"><h2>Twelve coins. Twelve <em class="lime">personalities.<svg viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path d="M4 22C70 6 190 2 296 10 200 10 110 16 60 30c60-8 130-10 190-6"/></svg></em></h2>
+    <p class="who" aria-live="polite"><i data-coin="doge"></i><b>Dogecoin</b><span>Started as a joke. Left the planet.</span></p>
+    <a class="btn lime" href="#swap"><span>Swap into Dogecoin</span></a>
+    <ul class="three"><li><b>We can explain all twelve</b>If we can’t say what a coin does in a sentence, we don’t list it.</li><li><b>Any one into any other</b>No stopping at dollars on the way.</li><li><b>Tap one to meet it</b>They like the attention.</li></ul>
+  </div>
+</section>
+
+<section class="safe" id="safe" data-coin-nav="link">
+  <div class="poster">
+    <div class="wins back" aria-hidden="true"></div><img class="face1" src="./img/guard.webp" width="1100" height="1500" loading="lazy" alt="A woman with short hair looking straight at you"><div class="scan" aria-hidden="true"></div><div class="wins front"></div>
+    <div class="zero"><svg class="px" role="img" aria-label="0 times"></svg><p>is how often we’ll ask for your code</p></div>
+  </div>
+  <div class="words"><h2>We never ask <em>for your code.</em></h2><p>Anyone who does isn’t us, however good the logo looks. Go on, close them.</p><p class="count" aria-live="polite"></p></div>
+</section>
+
+<section class="pass" aria-labelledby="passh">
+  <div class="streaks" aria-hidden="true"></div>
+  <h2 id="passh">Your face <em>is the key.</em></h2><p>Sign in with the lock you already carry: a face, a finger, a PIN on your own phone. There’s no password, so there’s nothing to steal.</p>
+  <div class="ids"><article style="--a:#7a2bff;--b:#ff2d8d"><i style="background-image:url(./img/id-1.webp)"></i><b>Face</b><span>Look at your phone</span></article><article style="--a:#ff2d5a;--b:#ff9a3d"><i style="background-image:url(./img/id-2.webp)"></i><b>Finger</b><span>Rest a thumb on it</span></article><article style="--a:#2b3bff;--b:#b13cff"><i style="background-image:url(./img/id-3.webp)"></i><b>PIN</b><span>The one you know</span></article></div>
+</section>
+
+<section class="why sheet" id="why" data-coin-nav="bnb">
+  <img class="gem" src="./coins/crystal.webp" width="300" height="652" loading="lazy" alt="">
+  <h2>Some reasons <em>to choose us</em></h2>
+  <ul class="nums"><li><b data-n="12">12</b><span>coins, each one explained in a sentence</span></li><li><b data-n="132">132</b><span>direct swaps, any coin into any other</span></li><li><b data-n="fee"></b><span>is the whole fee, already inside the number you see</span></li><li><b>24/7</b><span>birthdays, bank holidays and 4 in the morning</span></li></ul>
+  <div class="bento">
+    <article class="b1" style="background-image:url(./art/sol.webp)"><h3>What will it <em>cost?</em></h3><label for="feeamt">If you swap</label><output class="amt" for="feeamt"></output><input id="feeamt" type="range" min="0" max="100" value="46"><p class="cut"></p></article>
+    <article class="b2" style="background-image:url(./art/doge.webp)"><h3>Open <em>now</em></h3><p class="clock"></p></article>
+    <article class="b3" style="background-image:url(./art/usdc.webp)"><h3>One number, <em>no small print</em></h3></article>
+    <article class="b4" style="background-image:url(./art/xrp.webp)"><h3>Nothing to <em>learn first</em></h3><p>No order book, no candles, no words you have to look up.</p></article>
+  </div>
+</section>
+
+<section class="uses" id="uses" data-coin-nav="ada">
+  <div class="desk"><h2>Crypto is only useful when it turns into <em>something.</em></h2><div class="pola" role="group" aria-label="Things you can turn it into"></div></div>
+  <div class="belts"><div class="belt"><div><img src="./photos/suit.webp" width="480" height="480" loading="lazy" alt="A man in a white dinner jacket and black hat by an orange wall"><img src="./photos/tomato.webp" width="480" height="480" loading="lazy" alt="A market stall piled with red peppers and tomatoes"><img src="./photos/balloons.webp" width="480" height="480" loading="lazy" alt="Hot-air balloons in a clear sky"><img src="./photos/jumper.webp" width="480" height="480" loading="lazy" alt="A laughing woman in an orange jumper holding up her phone"><img src="./photos/coffee.webp" width="480" height="480" loading="lazy" alt="A flat white in a red cup"><img src="./photos/flowers.webp" width="480" height="480" loading="lazy" alt="A woman with flowers in her hair"><img src="./photos/cinema.webp" width="480" height="480" loading="lazy" alt="A cinema front lit in pink neon"></div></div><div class="belt"><div><img src="./photos/pinkwall.webp" width="480" height="480" loading="lazy" alt="A man in sunglasses and a leather jacket"><img src="./photos/beach.webp" width="480" height="480" loading="lazy" alt="A beach seen from above"><img src="./photos/shades.webp" width="480" height="480" loading="lazy" alt="A woman lowering orange sunglasses"><img src="./photos/melon.webp" width="480" height="480" loading="lazy" alt="A man cutting watermelon by the road"><img src="./photos/football.webp" width="480" height="480" loading="lazy" alt="A boot resting on a football"><img src="./photos/palms.webp" width="480" height="480" loading="lazy" alt="A woman in a sun hat under palm trees"><img src="./photos/vinyl.webp" width="480" height="480" loading="lazy" alt="A record on a yellow background"></div></div><div class="belt"><div><img src="./photos/dusk.webp" width="480" height="480" loading="lazy" alt="A woman looking up at the evening sky"><img src="./photos/village.webp" width="480" height="480" loading="lazy" alt="A clay village in front of palm trees and mountains"><img src="./photos/oranges.webp" width="480" height="480" loading="lazy" alt="Two halves of an orange on green"><img src="./photos/wheel.webp" width="480" height="480" loading="lazy" alt="The front wheel of a red car"><img src="./photos/teal.webp" width="480" height="480" loading="lazy" alt="A man in a denim shirt under a blue sky"><img src="./photos/laugh.webp" width="480" height="480" loading="lazy" alt="A woman laughing at a table with friends"><img src="./photos/redphone.webp" width="480" height="480" loading="lazy" alt="The shadow of a hand holding a phone on a red wall"></div></div></div>
+</section>
+
+<section class="join" id="join" data-coin-nav="btc">
+  <div class="sky" aria-hidden="true"><div class="sun"></div><div class="orbit"></div><img class="reach l" src="./img/reach.webp" width="900" height="1300" loading="lazy" alt=""><img class="reach r" src="./img/reach.webp" width="900" height="1300" loading="lazy" alt=""></div>
+  <div class="ask"><p>Let’s start</p><h2>Join the <em>exchange</em></h2>
+    <form class="mail" novalidate><label class="sr" for="mail">Your email address</label><input id="mail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required><button class="btn" type="submit"><span>Open an account</span></button></form><p class="reply" role="status"></p></div>
 </section>
 </main>
-
-<footer class="cut start" id="start" data-candle="Start" data-ink="light">
-  <div class="bg"></div>
-  <div class="ecl"><div class="ecl-in fg">
-    <h2>Even the sun and the moon swap places.</h2>
-    <form class="join" novalidate><label class="sr" for="mail">Your email</label><input id="mail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="Your email" required><button class="btn" type="submit"><span>Open an account</span></button></form>
-    <p class="said" role="status"></p>
-  </div></div>
-  <div class="mine fg">
-    <div class="mine-t"><h3>The chart you just drew</h3><p class="tale"></p><button type="button" class="btn glass save"><span>Save it</span></button></div>
-    <canvas role="img" aria-label="A candle chart of your visit, one candle per section"></canvas>
-  </div>
-  <div class="foot fg"><nav aria-label="More"><ul class="links"></ul></nav><p>Crypto can lose value fast, and you can lose all of what you put in. Don’t trade money you need.</p><p class="cr"></p></div>
+<footer class="foot">
+  <div class="cards"><div class="c1"><p>Xchange turns the crypto you have into the crypto you want.</p><nav aria-label="Footer"><a href="#top">Top</a><a href="#how">How it works</a><a href="#markets">Coins</a><a href="#limit">Limit orders</a><a href="#safe">Safety</a><a href="#why">Fees</a></nav><small>Crypto prices move a lot, and you could lose everything you put in. Only swap what you can afford to lose.</small></div><div class="c2"><p>Hear it <em>swing</em></p><button type="button" class="snd" aria-pressed="false"><i></i><span>Sound is off</span></button><ul class="links2"></ul><small>© 2026 Xchange</small></div></div>
+  <p class="word" aria-hidden="true"><img src="./coins/flame.webp" width="220" height="300" loading="lazy" alt=""><span>Xchange</span><img src="./coins/flame.webp" width="220" height="300" loading="lazy" alt=""></p><img class="ship" src="./coins/rocket.webp" width="420" height="420" loading="lazy" alt="">
 </footer>
-
-<div class="wipe" aria-hidden="true"><i class="o"><strong></strong></i><i class="b"><strong></strong></i></div>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>
