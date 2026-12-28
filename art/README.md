@@ -9,7 +9,7 @@ python art.py btc eth --size 1024 --spp 96       # coin worlds   -> exr/art-btc.
 python cast.py doge --spp 64                     # characters    -> exr/cast-doge.npy
 python props.py lava-btc hook crystal rocket     # cut-out props -> exr/p-lava-btc.npy
 python grade.py exr/art-btc.npy btc.webp bloom=.35 size=960   # glow, colour, grain
-python figure.py ../public/gl/figure.bin         # the person in the ring of screens
+python figure.py ../public/gl/figure.json        # the person in the ring of screens
 python cracks.py ../public/gl/cracks.webp        # the crack map the 3D coins use
 ```
 

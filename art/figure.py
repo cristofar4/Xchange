@@ -1,4 +1,4 @@
-# figure.py out.bin : a person in a long coat, seen from behind, as a small mesh for the web page
+# figure.py out.json : a person in a long coat, seen from behind, as a small mesh for the web page
 import sys; sys.path.insert(0, __file__.rsplit('/', 1)[0]); from lib import *
 h = .0075; X, Y, Z = np.meshgrid(np.arange(-.42, .42, h), np.arange(-.03, 1.88, h), np.arange(-.30, .30, h), indexing='ij'); X, Y, Z = [a.astype(np.float32) for a in (X, Y, Z)]
 sm = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
@@ -26,6 +26,6 @@ for q in D:
     q = np.where((N_ @ q)[:, None] < 0, -q, q)
     for s in (.03, .07, .12): i = np.round((P_ + N_ * .01 + q * s - [-.42, -.03, -.30]) / h).astype(int); i = np.clip(i, 0, np.array(d.shape) - 1); occ += (d[i[:, 0], i[:, 1], i[:, 2]] < 0) / 3
 ao = np.clip(1 - occ / aoN * 1.5, .12, 1)
-b = np.array([len(P_), len(T)], np.uint32).tobytes() + np.round(P_ / 2 * 32767).astype('<i2').tobytes() + (b'' if len(P_) % 2 == 0 else b'\0\0') + np.concatenate([np.round(N_ * 127), np.round(ao * 127)[:, None]], 1).astype(np.int8).tobytes() + T.astype('<u2').tobytes(); open(sys.argv[1], 'wb').write(b); print(len(P_), len(T), len(b) // 1024, 'KB', P_.min(0), P_.max(0))
+b = np.array([len(P_), len(T)], np.uint32).tobytes() + np.round(P_ / 2 * 32767).astype('<i2').tobytes() + (b'' if len(P_) % 2 == 0 else b'\0\0') + np.concatenate([np.round(N_ * 127), np.round(ao * 127)[:, None]], 1).astype(np.int8).tobytes() + T.astype('<u2').tobytes(); import base64, json; open(sys.argv[1], 'w').write(json.dumps(base64.b64encode(b).decode())); print(len(P_), len(T), len(b) // 1024, 'KB', P_.min(0), P_.max(0))
 if '--look' in sys.argv:
     reset(420, 560, 32); world(((0, '#05030b'), (1, '#160640')), 1.); q = obj(mesh(P_[:, [0, 2, 1]] * [1, -1, 1], T), solid('#141020', .6), smooth=True); plane(20, solid('#1a0a40', .2, 0, 1.)); area((-3, 3, 2.5), (0, 0, 1), 1.5, 260, '#5a7bff'); area((3, 3, 2.5), (0, 0, 1), 1.5, 300, '#ff3d9a'); area((0, -4, 4), (0, 0, 1), 2, 60); cam((0, -3.6, 3.1), (0, 0, .85), 60); render('figure')
